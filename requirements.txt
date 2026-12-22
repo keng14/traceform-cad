@@ -1,0 +1,7 @@
+numpy==2.3.5
+Pillow==12.3.0
+opencv-contrib-python-headless==5.1.0.95
+pymupdf==2.3
+shapely==2.2.0
+onnxruntime==1.32.0
+rapidocr-onnxruntime==1.4.4

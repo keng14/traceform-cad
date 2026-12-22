@@ -1,0 +1,55 @@
+Traceform • คู่มือเริ่มใช้งาน
+
+พีซีเครื่องนี้
+เปิด Traceform.cmd แล้วเลือกภาษา อ่านวิธีใช้ และกดเข้าใช้งาน
+
+มือถือหรือแท็บเล็ต
+1. เชื่อมต่อ Wi-Fi เดียวกับพีซี แล้วเปิด Traceform-WiFi.cmd บนพีซี
+2. ถ้ามีหลายเครือข่าย ให้เลือกหมายเลขของเครือข่ายที่ใช้อยู่ สแกน QR ด้วยกล้องมือถือหรือแท็บเล็ต
+3. เปิดหน้าต่างคำสั่งบนพีซีไว้ระหว่างใช้งาน ปิดเมื่อเสร็จ ลิงก์เปลี่ยนทุกครั้งที่เปิดใหม่
+หากเข้าไม่ได้ ให้ตรวจว่าเครือข่ายอนุญาตให้อุปกรณ์ติดต่อกัน และไฟร์วอลล์อนุญาตให้ใช้แอปในเครือข่ายส่วนตัว
+ใช้เฉพาะเครือข่ายส่วนตัวที่ไว้ใจได้ ไฟล์ส่งผ่าน HTTP ไปประมวลผลบนพีซีโดยไม่เข้ารหัส ผู้มีลิงก์ใช้แอปและแก้ไขตัวอย่าง OCR ที่แชร์ไว้ได้
+
+เลือก PDF หรือภาพ แล้วตรวจแบบในโหมดซ้อนภาพ ตรวจมาตราส่วนและข้อความก่อนดาวน์โหลด DWG หรือ DXF
+แตะลูกศรที่หัวข้อเพื่อพับหรือขยายโดยไม่เปลี่ยนค่า ใช้สองนิ้วเพื่อซูม ลากเพื่อเลื่อน กดปุ่มภาษาเพื่อเปลี่ยนภาษา
+
+Traceform • Quick start
+
+On this PC
+Run Traceform.cmd. Choose a language, read the three steps and select Open converter.
+
+Phone or tablet
+1. Join the same Wi-Fi as the host PC. Run Traceform-WiFi.cmd on the PC.
+2. If prompted, select the network adapter number. Scan the QR code with the device camera.
+3. Keep the command window open while working. Close it to stop sharing. Each launch creates a fresh link.
+If the page does not open, check whether your network allows devices to communicate and whether your firewall allows the app on your private network.
+Use trusted private networks only. Files travel over unencrypted HTTP to the PC for processing. Anyone with the link can use the app and change shared OCR examples.
+
+Choose a PDF or image. Compare the overlay, scale and text before downloading DWG or DXF.
+Tap the arrow beside a heading to collapse or expand without changing settings. Pinch to zoom and drag to pan. Use the language button to switch languages.
+
+สำรองและย้ายข้อมูลการเรียนรู้ / Learning backups
+
+บนพีซี เปิด สำรองและย้ายข้อมูลการเรียนรู้ > ส่งออก (Export) แล้วเก็บไฟล์ .traceform.json ไว้นอกโฟลเดอร์แอป
+เปิดแอปรุ่นใหม่หรือเครื่องใหม่ เลือก นำเข้า (Import) เลือกไฟล์ ดูจำนวนรายการก่อนและหลัง แล้วกดยืนยัน
+โหมดรวมเก็บคำตอบเดิมบนเครื่องเมื่อขัดกัน โหมดแทนที่ใช้ข้อมูลจากไฟล์แทนทั้งชุด
+ระบบเก็บ 20 ชุดล่าสุดใน %USERPROFILE%\AppData\Local\Traceform\Backups เลือกชุดตามเวลาแล้วกดดูก่อนกู้คืน
+การล้างข้อมูลในแอปไม่ลบไฟล์สำรอง โปรดเก็บไฟล์เป็นส่วนตัว ย้ายเฉพาะไฟล์สำรองจากเครื่องที่ไว้ใจได้
+
+On the host PC open Learning backups. Export before upgrading and keep the .traceform.json file outside the app folder.
+Import on the new PC or version. Check the preview, choose Merge or Replace, then confirm. Merge retains local conflicts.
+The 20 latest snapshots are kept under %USERPROFILE%\AppData\Local\Traceform\Backups. Select a date to preview a restore.
+Backups contain user corrections, normalized furniture geometry and OCR samples in unencrypted form. Keep copies private.
+
+เลือกระบบสำรองเพิ่มเติมบนพีซี / Additional backup location
+เปิด สำรองและย้ายข้อมูลการเรียนรู้ > เลือกโฟลเดอร์ แล้วเลือก USB ฮาร์ดดิสก์ภายนอก หรือ OneDrive บนพีซี
+ระบบสร้างโฟลเดอร์ย่อยเฉพาะและสำรอง 20 ชุดล่าสุดที่นั่น เมื่อไดรฟ์ไม่พร้อมจะลองใหม่ทุก 30 วินาทีขณะเปิดแอป
+หากอักษรไดรฟ์เปลี่ยน ให้เลือกโฟลเดอร์แม่เดิมอีกครั้ง การยกเลิกการเชื่อมต่อไม่ลบสำเนาเดิม
+การอัปเดตครั้งต่อไปในบัญชี Windows เดิมจะใช้ประวัติ ต้นแบบ และ OCR เดิมโดยอัตโนมัติ ปิดแอปเก่าก่อนเปิดรุ่นใหม่
+หากย้ายจากรุ่นเก่า ให้ติดตั้งทับโฟลเดอร์เดิมโดยเก็บไฟล์ข้อมูลไว้ หรือวางรุ่นใหม่ข้างโฟลเดอร์ Traceform-Backups เดิม หากไม่พบข้อมูลให้นำเข้าไฟล์ที่ส่งออกไว้ครั้งแรก
+
+On the host PC, open Learning backups > Choose folder. Pick a local USB, external disk or synced OneDrive directory.
+The app creates a dedicated subfolder for this profile and retries every 30 seconds while running. OneDrive handles cloud synchronization.
+If the drive letter changes, reselect the same parent folder. Disconnect leaves existing copies intact.
+Close the older app before opening the new release. Future upgrades reuse the same Windows user profile automatically.
+On the first upgrade from an older release, retain the previous data files in the application directory or keep the previous Traceform-Backups beside it. Otherwise import a saved export once.

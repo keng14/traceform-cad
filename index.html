@@ -1,0 +1,1404 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=icon href="data:,"><title>Traceform · Floor plan converter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#191e26;font:14px "Segoe UI",Arial,sans-serif}header{background:white;border-bottom:1px solid #dfe2e7}nav,main{width:min(1300px,92%);margin:auto}nav,.row,.tools,button,.brand,.status,.foot{display:flex;align-items:center;gap:10px}nav,.row,.tools,.foot{justify-content:space-between}nav{height:72px}.brand{font-size:23px;font-weight:700;letter-spacing:-1px}.brand svg{width:34px;height:34px}.status{color:#52605f;font-size:13px}.dot{width:7px;height:7px;border-radius:50%;background:#20a477;box-shadow:0 0 0 4px #ebf9f4}button,input,select{font:inherit;color:inherit}button{font-weight:600;cursor:pointer;justify-content:center;border:1px solid #d9dde4;background:white;padding:10px 15px;border-radius:8px}button:hover{filter:brightness(.95)}button:disabled{opacity:.55;cursor:wait}svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}h1{font-size:clamp(29px,3vw,40px);letter-spacing:-1.6px;margin:0 0 7px;font-weight:650}p{margin:0;color:#657080;line-height:1.55}main{padding:32px 0}article{display:grid;grid-template-columns:348px 1fr;gap:22px;margin-top:25px}aside,section,dialog{border-radius:16px;border:1px solid #dfe2e7;background:white;box-shadow:0 3px 8px #18274306;overflow:hidden}aside{padding:22px}h2{font-size:16px;font-weight:650;margin:0;letter-spacing:-.3px}.link{color:#b8410c;font-size:13px;padding:0;border:none}#drop{border:1.5px dashed #bdc4ce;background:#fafbfc;width:100%;flex-direction:column;padding:21px 8px;margin-top:16px;gap:6px;border-radius:11px}#drop:hover,#drop.over{background:#fff5ed;border-color:#f66528;filter:none}#drop svg{height:27px;width:27px;color:#e75619;margin-bottom:5px}#filename{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}small{font-size:12px;color:#657080;font-weight:400}hr{border:none;border-top:1px solid #e6e8ed;margin:20px 0}label,.label{display:block;font-size:13px;font-weight:550;margin:15px 0 7px}select,input{width:100%;padding:10px;border:1px solid #d8dde4;border-radius:7px;min-width:0;background:white;accent-color:#e95115}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>*{min-width:0}.format{display:flex;gap:9px}.format button{flex:1}.active{background:#fff4ed;color:#c53c02;border-color:#fa6727}.primary{width:100%;background:#eb5015;border:none;padding:14px;color:white;font-size:15px;margin-top:21px}.primary:hover{background:#dc470e}section{display:flex;flex-direction:column;min-width:0}.tools,.foot{padding:15px 19px}.badge{font-size:11px;font-weight:600;background:#f0f2f5;color:#5b6776;padding:4px 9px;border-radius:5px}.tools button{padding:6px;border-color:transparent}.tools button:hover{background:#eef0f5}.tools .row{gap:6px}#zoom{font-size:12px;min-width:40px;text-align:center}.stage{position:relative;background:#111c2c;flex:1;min-height:430px}canvas{width:100%;height:100%;position:absolute;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.foot{color:#5d697c;font-size:12px}.foot span{display:flex;align-items:center;gap:7px}#msg{font-size:13px;margin-top:10px;color:#b74210;overflow-wrap:anywhere}#msg:empty{margin:0}dialog{max-width:min(475px,92%);padding:26px}dialog p{margin:14px 0}dialog::backdrop{background:#101b2b77}[hidden]{display:none!important}
+@media(max-width:900px){article{grid-template-columns:305px 1fr;gap:12px}.tools,.foot{padding:11px}.tools h2{font-size:14px}.tools .row{gap:2px}.badge{padding:4px}.status{display:none}}
+@media(max-width:750px){article{display:flex;flex-direction:column}main{padding-top:20px}nav{height:61px}.stage{min-height:310px}aside{padding:17px}.tools{flex-wrap:wrap}.foot{font-size:11px}#drop{padding:14px}}
+main{padding:22px 0}article{margin-top:20px;gap:18px;grid-template-columns:328px 1fr}nav{height:64px}h1{font-size:32px}aside{padding:18px}hr{margin:15px 0}#drop{padding:14px 8px;margin-top:12px}#drop svg{height:22px;margin:0}h2{font-size:15px}.seg{display:flex;gap:2px;padding:3px;background:#eef1f5;border-radius:8px}.seg button{font-size:12px;padding:6px 11px;border:none;background:transparent;color:#536172}.seg button.active{background:white;box-shadow:0 1px 4px #22334420;color:#1d2736}.checks label{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-weight:500}.checks input{width:17px;height:17px;cursor:pointer;margin:0}details{margin:12px 0;font-size:13px}summary{font-size:13px;cursor:pointer;color:#4c596d;font-weight:600}#mapping{font-size:12px;line-height:1.45;margin:8px 0 2px;color:#59687c}.primary{margin-top:12px}#review{padding:8px 12px;font-size:13px}#actions{padding:13px 16px;flex-wrap:wrap;border-bottom:1px solid #e7ebf1}#actions button{font-size:12px}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid #e5e8ec;padding:15px 18px}#stats b{font-weight:650;font-size:21px}#stats small{display:block;margin-top:3px}.foot{padding:12px 17px;flex-wrap:wrap}.tools{padding:11px 16px}.stage{min-height:380px}.statusbar{position:absolute;inset:0;background:#111c2cdf;display:grid;place-content:center;color:white;text-align:center;pointer-events:none}.spinner{width:24px;height:24px;margin:0 auto 13px;border:3px solid #526276;border-bottom-color:#fa702f;border-radius:50%;animation:spin 1s infinite linear}@keyframes spin{to{transform:rotate(360deg)}}#instruction{background:#fff4ea;color:#913909;font-size:13px;padding:10px 16px}#reviewBox{width:min(760px,95%);max-width:95%;padding:18px}#items{max-height:53vh;overflow:auto;margin:8px 0}#items>div{display:grid;grid-template-columns:76px 110px 1fr 60px;align-items:center;gap:9px;border-top:1px solid #edf0f3;padding:6px 2px;font-size:12px}#items input{padding:7px}#items canvas{position:static;width:110px;height:42px;background:#fff;cursor:default}#items button{font-size:12px;padding:6px}.warn{color:#bb460e}#focusNote{font-size:12px;color:#505d6a}#legend{font-size:12px;display:flex;gap:14px;flex-wrap:wrap;padding:0 17px 13px;color:#546171}#legend i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%}#reviewBox p{font-size:13px;margin:10px 0}#calBox form{display:grid;gap:12px}#calBox input{width:100%}.link{font-size:12px}#settings label{margin-top:9px}.pair label,.label{margin-top:12px}#calibrate.active{background:#fff0e5}.stage.cal canvas{cursor:crosshair}#hint{font-size:11.5px}#ocrEdits{font-size:12px;color:#875617}
+@media(max-width:930px){article{grid-template-columns:295px 1fr}.tools{flex-wrap:wrap}#stats{grid-template-columns:1fr 1fr}.stage{min-height:325px}#items>div{grid-template-columns:55px 70px 1fr 45px}#items canvas{width:70px;height:33px}}
+@media(max-width:750px){article{display:flex}#stats{grid-template-columns:repeat(4,1fr)}#stats b{font-size:16px}#stats small{font-size:11px}.tools{gap:5px}#legend{font-size:11px}#reviewBox{padding:12px}#items input{font-size:12px}.stage{min-height:300px}}
+#inspect{font-size:12px}#measureBox{width:min(690px,96%);max-width:96%}#measureList{max-height:50vh;overflow:auto}#measureList>div{display:grid;grid-template-columns:60px 1fr 1fr 60px 108px;gap:8px;align-items:center;border-top:1px solid #e6e8ed;padding:8px 0;font-size:13px}#measureList button{padding:6px;font-size:12px}#measureList .mheaders{font-weight:600;background:white;position:sticky;top:0}#measureBox p{margin:12px 0;font-size:13px}#report{color:#437261;font-size:12px}
+@media(max-width:580px){#measureBox{padding:12px}#measureList>div{grid-template-columns:32px 1fr 1fr 44px 64px;gap:4px;font-size:11px}#measureList button{padding:4px;font-size:11px}#actions{gap:8px}}
+#blockTools{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 8px}#blockTools button{border:none;border-radius:6px;background:#f3f5f8;font-size:12px;padding:7px 10px;gap:6px;font-weight:500;color:#364257}#blockTools button.chosen{background:#1b2c43;color:white}#blockTools i{width:8px;height:8px;border-radius:2px;display:block}#blockTools b{font-weight:700}#blockHint,#blockEdit{font-size:12px;color:#536172;padding:0 17px 11px}#blockEdit{display:flex;align-items:center;gap:9px;flex-wrap:wrap}#blockEdit button{padding:6px 10px;font-size:12px}#blockEdit label{font-weight:400;display:flex;gap:6px;align-items:center;margin:0;font-size:12px}#blockEdit select{width:150px;padding:6px;font-size:12px}#traced{width:auto;margin:0}.foot{border-top:1px solid #e9ecf1;padding:9px 17px}#stats{padding:10px 17px}#stats b{font-size:18px}#legend{display:none}.stage{min-height:395px}#actions{padding:9px 16px}
+@media(max-width:750px){#blockTools{padding:9px;gap:4px}#blockTools button{font-size:11px;padding:6px}#blockHint{padding-left:10px}.stage{min-height:300px}#actions{padding:9px}}
+#batchArea{margin-top:10px;background:#f6f8fa;border-radius:8px;padding:10px;display:grid;gap:7px}#batchArea button{font-size:13px;padding:8px}#batchReport,#zipLink{font-size:12px;overflow-wrap:anywhere}#zipLink{font-weight:600;color:#b54613}#entityDetails{font-size:12px;color:#566575;padding:0 17px 12px}#items>div{grid-template-columns:74px 110px 1fr 54px 60px}#settings .checks label{margin:9px 0}#settings .row{margin:10px 0}#settings small{display:block;font-size:12px}#batchArea small{line-height:1.4}#fontCount{font-size:12px}
+@media(min-width:920px){section{max-height:max(755px,calc(100vh - 145px));position:sticky;top:15px}.stage{min-height:310px}}
+@media(max-width:650px){#items>div{grid-template-columns:48px 46px 1fr 38px 45px;gap:4px}#items canvas{width:46px}#items button{font-size:11px;padding:5px 1px}}
+</style>
+<style>
+#intro{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(#d9dfe6 1px, transparent 1px) 0 0/22px 22px,#f4f6f9}
+.welcome{width:min(910px,100%);display:grid;grid-template-columns:43% 57%;border-radius:24px;overflow:hidden;background:white;box-shadow:0 22px 64px #13253f19,0 0 0 1px #192c4710}
+.blueprint{background:#102036;color:white;display:flex;flex-direction:column;justify-content:space-between;padding:34px;gap:30px;position:relative;background-image:linear-gradient(#89bffa0d 1px,transparent 1px),linear-gradient(90deg,#89bffa0d 1px,transparent 1px);background-size:22px 22px}
+.blueprint>svg{width:100%;height:auto;stroke:#d5e7f9;stroke-width:1.7}
+.blueprint small{color:#b5c8df;font:12px monospace;letter-spacing:2px}
+.panel{padding:clamp(28px,5vw,62px);align-self:center;min-width:0}
+.panel h1{font-size:clamp(26px,3vw,34px);line-height:1.25;letter-spacing:-.7px}
+.panel p{font-size:16px}.panel button{min-height:52px}
+.panel .language{width:100%;justify-content:space-between;padding:15px 18px;margin-top:12px;border-radius:12px;font-size:17px}
+.language:hover,.language:focus-visible{background:#fff6ef;border-color:#f16935}
+.language span{font-size:22px;color:#dc5017}
+.steps{display:flex;gap:6px;margin-bottom:28px}.steps i{width:29px;height:4px;background:#e2e6ec;border-radius:4px}.steps i:first-child,#quick .steps i{background:#ed5618}
+#quick ol{padding:0;list-style:none;counter-reset:step;margin:22px 0 0}
+#quick li{counter-increment:step;display:grid;grid-template-columns:34px auto;gap:2px 12px;margin-top:18px;line-height:1.5}
+#quick li:before{content:counter(step);background:#fff1e9;color:#ba410c;font-weight:700;border-radius:10px;display:grid;place-items:center;height:34px;grid-row:1/3}
+#quick li span{color:#5b687a}#quick b{font-size:16px}
+#backLang{margin:4px auto -16px;padding:8px}
+html:lang(th) h1,html:lang(th) h2{letter-spacing:0}
+dialog{overflow:auto;max-height:90vh}
+#actions,#actions>.row,.foot{flex-wrap:wrap}
+@media(max-width:900px){
+ article{display:flex;flex-direction:column}section{order:2}aside{display:contents}
+ .sourceArea,.adjustArea,.exportArea{border:1px solid #dfe2e7;background:white;border-radius:16px;padding:16px;min-width:0}
+ .adjustArea{order:3}.exportArea{order:4}
+ .stage{min-height:clamp(280px,46vh,550px)}nav .row{gap:8px!important}
+ #help,#langBtn{padding:8px;min-height:40px}#help svg{display:none}
+ select,input:not([type=checkbox]),#items input{font-size:16px}
+ #actions button,#blockTools button,.tools button,.checks label{min-height:38px}
+ #actions .seg{display:flex;flex-wrap:wrap}#actions .seg button{flex:auto}
+ #stats{grid-template-columns:repeat(2,1fr)}.foot{gap:5px}
+}
+@media(min-width:901px){.adjustArea,.exportArea{margin-top:16px;border-top:1px solid #e6e8ed;padding-top:16px}}
+@media(max-width:710px){
+ #intro{padding:16px}.welcome{grid-template-columns:minmax(0,1fr);max-width:440px}
+ .blueprint{padding:21px 24px;height:115px;overflow:hidden;justify-content:center}
+ .blueprint>svg{position:absolute;width:154px;right:-22px;top:-8px;opacity:.65;transform:rotate(-10deg)}
+ .blueprint small{display:none}.panel{padding:25px 22px}.steps{margin-bottom:20px}
+ .brand{font-size:18px;gap:5px}.brand svg{width:24px;height:24px}
+ nav{font-size:12px}main h1{font-size:25px}#actions>div{width:100%}
+ #actions .seg button{padding:6px;font-size:12px}.tools{padding:10px;flex-wrap:wrap}
+ #measureList>div{overflow-wrap:anywhere}#items>div{grid-template-columns:38px 38px minmax(0,1fr) 37px 43px}#items canvas{width:36px}
+}
+</style>
+<div id=intro>
+<div class=welcome>
+<div class=blueprint>
+<div id=wordmark></div>
+<svg viewBox="0 0 320 260" aria-hidden=true>
+<g stroke="#7798ba" stroke-width="1"><path d="M22 8v244M174 8v99M297 8v244M10 24h300M10 234h300M18 28l8-8m144 8 8-8m115 8 8-8M18 238l8-8m267 8 8-8"/></g>
+<path stroke-width="5" d="M64 43H38v171h110m36 0h98V43h-31m-43 0H113M174 43v66h25m34 0h49M38 144h55m36 0h45v70"/>
+
+<path stroke="#77cee1" d="M64 41h49v4H64zM208 41h43v4h-43z"/>
+<path stroke="#ff8851" d="M148 214v-36a36 36 0 0 1 36 36M93 144v-36a36 36 0 0 1 36 36m70-35V75a34 34 0 0 1 34 34"/>
+<g stroke="#93adc6" stroke-width="1.4"><rect x="49" y="55" width="72" height="41" rx="3"/><path d="M53 59h16v14H53zM53 77h16v14H53zM74 55v41M187 55h45v12h-45zM48 155h12v47H48zM60 155h47v12H60z"/><circle cx="228" cy="160" r="23"/><circle cx="228" cy="129" r="6"/><circle cx="228" cy="191" r="6"/><circle cx="197" cy="160" r="6"/><circle cx="259" cy="160" r="6"/></g>
+</svg>
+<small>PDF / IMG &nbsp; → &nbsp; DWG / DXF</small>
+</div>
+<div class=panel id=choose><div class=steps><i></i><i></i></div>
+<h1 lang=th>เลือกภาษา</h1><p lang=en>Choose your language</p>
+<div style="height:15px"></div>
+<button class=language lang=th data-lang=th>ภาษาไทย<span>→</span></button>
+<button class=language lang=en data-lang=en>English<span>→</span></button></div>
+<div class=panel id=quick hidden><div class=steps><i></i><i></i></div>
+<h1 tabindex=-1 id=quickTitle></h1><ol id=howList></ol>
+<button id=enterApp class=primary></button><button class=link id=backLang></button></div>
+</div></div>
+<style>
+.topic.folded>:not(:first-child),.topic.folded>.row>button,.topic.folded>.tools>.row:last-child{display:none!important}
+section.folded{align-self:start;width:100%}
+.topic h2{flex:1}.topic .fold{border:0;padding:3px 0;gap:9px;justify-content:flex-start;font:inherit;min-height:32px;width:100%;text-align:left}
+.fold:before{content:"";width:7px;height:7px;margin:0 3px 4px;border:solid #db501a;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.fold[aria-expanded=false]:before{transform:rotate(-45deg);margin-bottom:0}
+.fold:hover{color:#bd400b}
+@media(max-width:900px){.topic .fold{min-height:40px}.topic{padding-block:10px}section.topic{padding:0}.tools .row{flex-wrap:wrap}}
+</style>
+<div id=workspace hidden><header><nav><div class=brand><svg viewBox="0 0 36 36" style="fill:#f05b20;stroke:none"><path d="M1 10 18 1l17 9-17 9zM1 15l17 9 17-9v6l-17 9-17-9zM1 25l17 9 17-9v3l-17 9-17-9z"/></svg>Traceform</div><div class=row style="gap:26px"><span class=status><i class=dot></i>Offline</span><button id=help data-i="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2 M12 17h.01">How it works</button><button id=langBtn>ไทย / EN</button></div></nav></header>
+<main><h1>Floor plan converter</h1><p>Convert a PDF or image to editable CAD. Check the linework, labels and scale before export.</p>
+<article><aside><div class=sourceArea><div class=row><h2>Source file</h2><button class=link id=sample>Use sample</button></div>
+<input type=file multiple hidden id=file accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp">
+<button id=drop data-i="M12 16V3m-5 5 5-5 5 5 M4 15v4q0 2 2 2h12q2 0 2-2v-4"><span id=filename>Drop files or <span style="color:#d9470b">browse</span></span><small id=hint>PDF, PNG, JPG, TIFF or WebP · 40 MB each</small></button>
+<div id=batchArea hidden><button id=runBatch>Convert all pages to ZIP</button><small>All pages · current format and units · automatic scale per page. Preview edits apply only to single downloads.</small><span id=batchReport role=status></span><button id=stopBatch hidden>Stop after this page</button><a id=zipLink hidden download="Traceform-CAD.zip">Download ZIP and conversion report</a></div>
+<div id=pages hidden><label for=page>PDF page</label><select id=page></select></div>
+</div><div class=adjustArea><h2>Automatic cleanup</h2>
+<div class=checks>
+<label>Solid wall hatch<input type=checkbox id=hatch></label><label>Recognize CAD blocks<input type=checkbox checked id=objects></label>
+<label>Separate furniture &amp; fixtures<input type=checkbox id=furnish checked></label><label>Repair from matching furniture<input type=checkbox id=peers checked></label><label>Learn from edits offline<input type=checkbox id=learnEdits checked></label>
+<div id=memoryPanel><small>Type changes and repair choices are saved on this PC. Applies to similar items on future plans.</small>
+<div class=row><span id=decisionCount></span><button class=link disabled id=undoDecision>Undo last lesson</button><button class=link disabled id=clearDecisions>Clear</button></div>
+<small id=memoryStatus role=status></small></div><button id=backupLaunch>Learning backups</button><label>Use saved furniture templates<input type=checkbox id=learnedPieces checked></label><div class=row><button class=link id=storedCount>Saved templates</button><button class=link id=forgetPieces disabled>Clear templates</button></div><label>Recover faint furniture lines<input type=checkbox id=heal checked></label><label>Join wall corners &amp; keep openings<input type=checkbox id=corners checked></label><label>Continuous double walls<input type=checkbox id=network checked></label><label>Straighten near-square corners<input type=checkbox checked id=straight></label>
+<label>Rebuild grid lines &amp; bubbles<input type=checkbox checked id=grid></label>
+<label>Recognize dimensions<input type=checkbox checked id=dimensions></label>
+<label>Read scanned text (OCR)<input type=checkbox checked id=ocr></label>
+</div>
+<details id=settings><summary>Tracing, cleanup &amp; OCR</summary><label for=mode>Trace mode</label><select id=mode><option value=auto>Auto detect</option><option value=vector>Vector paths · PDF only</option><option value=center>Centerlines</option><option value=outline>Outlines</option></select>
+<div id=qualityRow><label for=quality>Raster quality</label><select id=quality><option value=fine>High detail · 7200 px</option><option value=fast>Fast · 2600 px</option></select></div><div hidden id=th><div class=checks><label>Automatic threshold<input type=checkbox id=autoThreshold></label></div><label for=threshold>Darkness threshold <output id=val>170</output></label><input id=threshold type=range min=1 max=255 value=170></div>
+<div id=rasterOpts><label for=speckle>Remove speckles</label><select id=speckle><option value=auto>Auto</option><option value=strong>Strong</option><option value=off>Off</option></select>
+<div class=checks><label>Deskew scan<input type=checkbox id=deskew checked></label>
+<label>Sharpen edges<input type=checkbox id=sharpen></label>
+<label>Thicken thin strokes<input type=checkbox id=thicken></label></div></div>
+<div class=checks>
+<label>Detect circles, arcs &amp; dashes<input type=checkbox id=native checked></label>
+<label>Merge overlapping linework<input type=checkbox id=merge checked></label>
+<label>Snap to detected grid<input type=checkbox id=snap></label>
+<label>Group layers by source color<input type=checkbox id=color></label></div>
+<label for=gap>Bridge small gaps</label><select id=gap><option value="0">Off</option><option value="0.06" selected>Light · 0.06% of sheet</option><option value="0.12">Medium · 0.12%</option><option value="0.2">Strong · 0.2%</option></select>
+<div class=checks><label>Use learned lettering<input type=checkbox checked id=font></label></div>
+<small>Teach recurring labels in Review text. Only saved examples persist on this PC.</small><div class=row><span id=fontCount></span><button class=link id=eraseFont>Clear examples</button></div>
+</details><div id=ocrEdits hidden>Reprocessing resets your text and block edits.</div></div><div class=exportArea>
+<div class=row><h2>Scale &amp; export</h2><button class=link id=calibrate>Calibrate scale</button></div>
+<div class=pair><div><label for=width>Full page width</label><input id=width type=number step=any min=0.000001></div><div><label for=unit>Units</label><select id=unit><option value=4>Millimeters</option><option value=1>Inches</option><option value=6>Meters</option></select></div></div>
+<div id=mapping></div><div class=label>Output format</div><div class=format><button class=active id=dwg>DWG</button><button id=dxf>DXF</button></div>
+<button id=save class=primary data-i="M12 3v12m-5-5 5 5 5-5 M4 15v4q0 2 2 2h12q2 0 2-2v-4"><span id=saveText>Download DWG</span></button><div role=status id=msg></div>
+</div></aside>
+<section><div class=tools><div class=row><h2>Drawing preview</h2><span class=badge id=badge>Sample</span></div><div class=row><button title="Zoom out" id=minus data-i="M5 12h14"></button><span id=zoom>100%</span><button title="Zoom in" id=plus data-i="M5 12h14M12 5v14"></button><button title="Fit drawing" id=fit data-i="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"></button></div></div>
+<div class=row id=actions><div class=seg><button id=original>Source</button><button id=cleaned hidden>Cleaned</button><button class=active id=cad>CAD</button><button id=overlay>Overlay</button></div><div class=row><button class=link id=inspect>Check dimensions</button><button id=review>Review text</button></div></div>
+<div id=instruction hidden></div>
+<div class=stage id=stage><canvas id=view></canvas><div class=statusbar id=loading hidden><div class=spinner></div><span id=busy>Reading plan…</span></div></div>
+<div id=blockTools hidden aria-label="Filter preview by layer">
+<button class=chosen data-cat="">All layers</button>
+<button data-cat="Walls"><i style="background:#8497ac"></i>Walls <b>0</b></button>
+<button data-cat="Doors"><i style="background:#fb8953"></i>Doors <b>0</b></button>
+<button data-cat="Windows"><i style="background:#22bbde"></i>Windows <b>0</b></button>
+<button data-cat="Furniture"><i style="background:#5eaf7d"></i>Furniture <b>0</b></button>
+</div>
+<style>
+#itemReport{display:flex;gap:5px;flex-wrap:wrap}
+#itemReport button,#pieceNav button{padding:6px 10px;font-size:12px;border-radius:8px;color:#206445;border:1px solid #cce6dc;background:#f3fbf7}
+#itemReport button[aria-pressed=true]{color:white;background:#22674c}
+#pieceNav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#pieceIndex{font-variant-numeric:tabular-nums}
+@media(max-width:900px){#itemReport button,#pieceNav button{min-height:38px}}
+@media(min-width:920px){section:has(#blockEdit:not([hidden])){max-height:none;position:static}}
+</style><div id=itemReport hidden style="padding:0 16px 10px;color:#346551;font-size:13px"></div><div id=blockHint hidden>Filter the preview or click a block to edit it. All layers are exported.</div>
+<div id=blockEdit hidden><span id=pieceNav hidden><button id=prevPiece title="Previous piece">‹</button><span id=pieceIndex></span><button id=nextPiece title="Next piece">›</button><button id=comparePiece>Compare</button></span><strong id=blockName></strong><select id=itemChoice aria-label="Furniture type"><option value="">Furniture</option><option value="Table">Table</option><option value="Chair">Chair</option><option value="Sofa">Sofa</option><option value="Bed">Bed</option><option value="Sink">Sink</option><option value="Basin">Basin</option><option value="Toilet">Toilet</option></select>
+<select id=classChoice aria-label="Block layer"><option value=Walls>A-WALL</option><option value=Doors>A-DOOR</option><option value=Windows>A-WINDOW</option><option value=Furniture>A-FURNITURE</option><option value=Lines>Original lines</option></select>
+<label id=peerRow hidden><input type=checkbox id=keepPeer style="width:auto;margin:0">Use matching pieces <b id=peerN></b></label><label id=keepRow hidden><input type=checkbox id=keepLines style="width:auto;margin:0">Keep repairs <b id=repairN></b></label><label><input type=checkbox id=traced>Use traced shape</label><button id=revertBlock>Reset</button><button id=blockDone>Done</button>
+<style>
+#memoryPanel{font-size:12px;background:#f1f6fa;padding:10px;border-radius:10px}#memoryPanel .row{gap:8px;flex-wrap:wrap;margin-top:5px}
+#decisionTools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;width:100%}
+#confirmPiece{background:#176746;color:white}#rejectRepair{color:#a43721}#decisionStatus,#memoryStatus{color:#27614b}
+@media(max-width:900px){#decisionTools button{min-height:38px}}
+</style><div id=decisionTools hidden><button id=confirmPiece>Confirm correct</button><button id=rejectRepair>Reject added lines</button><button id=notPiece>Not furniture</button><small id=decisionStatus role=status></small></div>
+<div id=masterTools hidden><button class=active id=useMaster>Use as template &amp; repair page</button><button id=saveMaster>Save for future plans</button><small id=masterTip role=status></small></div></div>
+<div id=masterLog hidden><span id=masterResult role=status></span><button id=inspectMaster>Review next</button><button id=undoMaster>Undo last repair</button></div>
+<style>#masterTools,#masterLog{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#masterTools{width:100%;border-top:1px solid #dde4ef;padding-top:9px}#masterLog{padding:8px 14px;background:#eaf7f0;color:#22664b;font-size:13px}#masterLog button{padding:7px 10px;font-size:12px}#masterTip{width:100%}section:has(#masterLog:not([hidden])){max-height:none;position:static}</style>
+<div class=foot><span id=kind></span><span id=info></span></div>
+<div id=stats><div><b id=linesN>–</b><small>CAD blocks</small></div><div><b id=gridN>–</b><small>Grid lines</small></div><div><b id=dimN>–</b><small>Dimensions</small></div><div><b id=textN>–</b><small>Editable labels</small></div></div>
+<div id=joinReport hidden style="font-size:12px;color:#387661;padding:0 17px 8px"></div><div id=entityDetails></div><div id=legend><span><i style="background:#6e8aaf"></i>Linework</span><span><i style="background:#4697ec"></i>Grid</span><span><i style="background:#fb8e48"></i>Dimensions</span><span><i style="background:#1aac87"></i>Text</span></div></section></article></main>
+<style>
+#catalog{width:min(680px,94vw);max-width:94vw;padding:18px}
+#catalogGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:15px}
+#catalogGrid>div{padding:10px;border:1px solid #dce2e8;border-radius:12px;display:grid;gap:8px}
+#catalogGrid svg{width:100%;height:128px;background:#122137;border-radius:7px;stroke:#97e7ba;stroke-width:1.15;fill:none}
+#catalogGrid button{font-size:13px}
+#catalogGrid .remove{color:#ae3821;background:none;border:none}
+</style>
+<dialog id=catalog><div class=row><h2>Saved templates</h2><button onclick="catalog.close()">Done</button></div>
+<p id=catalogNote role=status></p><div id=catalogGrid></div></dialog>
+<style>
+#backupLaunch{width:100%;margin:12px 0 6px;color:#23516f;background:#edf5fc;border-color:#c4d7e8}
+#backupDialog{width:min(570px,94vw);padding:21px}
+#backupDialog button{min-height:40px}
+#backupDialog .row{flex-wrap:wrap;gap:9px}
+#backupDialog h3{font-size:15px;margin:19px 0 8px}
+#backupDialog small{display:block;overflow-wrap:anywhere;line-height:1.55}
+#backupFolder{background:#f2f5fa;padding:9px;border-radius:8px;margin-top:8px;user-select:all}
+#backupNumbers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:15px 0}
+#backupNumbers span{color:#24425d;text-align:center;font-size:12px;padding:10px 2px;background:#eef6fa;border-radius:8px}
+#backupNumbers b{display:block;font-size:21px}
+#backupDialog select{margin:7px 0}
+#backupDialog .backupActions button{flex:1}
+#backupMsg{margin:8px 0;color:#27634d;overflow-wrap:anywhere}
+#backupMsg.error{color:#a52c19}
+#backupPreview{background:#fff6e9;padding:12px;border-radius:10px;white-space:pre-line;line-height:1.65}
+</style>
+<dialog id=backupDialog>
+<div class=row><h2>Learning backups</h2><button id=backupClose>Done</button></div>
+<div id=backupNumbers><span><b>0</b>Decisions</span><span><b>0</b>Saved templates</span><span><b>0</b>OCR samples</span></div>
+<small>Only learning data is included. Keep exported files private.</small>
+<div class="row backupActions" style="margin-top:12px"><button id=exportLearn class=active>Export</button><button id=importLearn>Import</button></div>
+<input id=backupInput type=file hidden accept=".json,application/json">
+<label for=backupMode>Import method</label>
+<select id=backupMode><option value=merge>Merge · prefer local corrections</option><option value=replace>Replace all learning data</option></select>
+<h3>Automatic backups</h3>
+<small>Saved on changes. The 20 most recent copies stay on this PC, even after clearing lessons.</small>
+<small>Local recovery folder</small><small id=backupFolder></small>
+<div id=syncCard>
+<strong>Additional backup folder</strong>
+<small>Choose a USB drive, external disk or local OneDrive folder. Files are not encrypted.</small>
+<small id=drivePath></small><small id=driveStatus role=status></small>
+<div class=row><button id=chooseDrive>Choose folder</button><button id=syncDrive>Sync now</button><button id=disconnectDrive class=link>Disconnect</button></div>
+</div>
+<section style="display:grid;gap:8px;padding:12px;background:#edf7f3;border-radius:10px;margin-bottom:12px">
+<strong>Sync across PCs</strong>
+<small>Choose the same trusted OneDrive or network folder on each PC. Learning, blocks and OCR are shared unencrypted. Deleted items may return.</small>
+<small id=teamPath style="overflow-wrap:anywhere"></small>
+<small id=teamStatus role=status></small>
+<div class=row><button id=joinPC>Choose shared folder</button><button id=pullPC>Sync now</button><button class=link id=leavePC>Disconnect</button></div>
+</section>
+<small id=autoRestore></small>
+<style>#syncCard{display:grid;gap:7px;background:#f0f6fc;border-radius:10px;padding:12px;margin:12px 0}#drivePath{user-select:all;overflow-wrap:anywhere}#driveStatus,#autoRestore{color:#176746}#driveStatus.pending{color:#994608}#backupDialog{overflow-y:auto;max-height:92vh}#backupDialog #syncCard button{font-size:13px;padding:7px}</style>
+<select id=backupHistory aria-label="Automatic backups"></select>
+<button id=restoreLocal>Preview restore</button>
+<p id=backupMsg role=status></p>
+<div id=backupPreview hidden></div>
+<button class=primary id=applyImport hidden>Confirm import</button>
+</dialog>
+<dialog id=guide><h2>Convert a floor plan</h2><p>Choose one or more files. Preview and edit the first file, or convert every page to a ZIP. The current format and units apply to the whole batch. Scale is estimated independently for each sheet. Verify the conversion report. Auto detect uses PDF paths when available and traces scans locally. High detail works best on fine lines. Try Outlines for filled walls.</p><p>Drag to pan. Pinch or scroll to zoom. Compare Source, Cleaned, CAD and Overlay. For scans, Cleaned shows the black and white image before text and grid extraction. Review text to correct OCR and grid labels. Teach saves a normalized sample of a scanned label and learns isolated glyphs where they can be separated. Use Clear examples to remove them. Color layers use six hue groups. Blank labels are omitted. Changing cleanup settings runs recognition again.</p><p>Grid detection looks for aligned circular bubbles and long axes. Dimensions require readable values and supporting geometry. Scale estimates assume millimeters. Use Calibrate scale to mark two points with a known distance. Check at least one other distance in CAD.</p><p>Corner joining extends or trims nearby wall ends and samples wall thickness across clear sections. Continuous double walls joins each connected wall outline into an editable block and cuts detected openings. Stroke widths are estimated on scans. Turn this off for individual wall segments. Door hinges and window spans stay fixed. Check the overlay before using the result. The converter looks for continuous and paired wall lines, door swing arcs, parallel window rails and isolated furniture symbols. Click a block to change its layer, keep its traced shape or restore the original lines. Layer filters affect the preview only. Each recognized object exports as a separate editable block. Check ambiguous objects against the source. Unrecognized details remain as strokes. Skew correction handles small rotations. Curves may become segments. Single-file export contains the selected page, with separate layers for text, grid, dimensions and linework.</p><button onclick="guide.close()">Got it</button></dialog>
+<dialog id=reviewBox><div class=row><h2>Review editable text</h2><button id=done>Done</button></div><p>Compare labels with the source. Changes apply immediately. Teach saves a scanned example for future conversions on this PC. Clear an entry to omit it from export. Percentages show OCR confidence. Inferred sequence labels are flagged at 50%.</p><div class=row><input id=search placeholder="Search labels" aria-label="Search labels"><select id=filter aria-label="Label source"><option value="">All labels</option><option>OCR</option><option value=Grid>Grid</option><option>PDF</option></select></div><div id=items></div><div id=focusNote></div></dialog>
+<dialog id=measureBox><div class=row><h2>Check dimensions</h2><button id=closeMeasure>Done</button></div>
+<p>Source values are read from the plan and assumed to be millimeters. CAD lengths follow the current scale. Choose a reliable span to rescale the whole drawing. Check the other spans after changing scale.</p>
+<div id=measureList></div><p id=report></p></dialog>
+<dialog id=calBox><form id=scaleForm><h2>Calibrate scale</h2><label for=known id=unitPrompt>Known distance</label><input type=number step=any required min=.000001 id=known><div class=row><button type=button id=cancelScale>Cancel</button><button type=submit class=primary style="margin:0">Apply scale</button></div></form></dialog>
+</div>
+<script>
+const translations={
+ "Local recovery folder":"โฟลเดอร์กู้คืนบนพีซี","Additional backup folder":"โฟลเดอร์สำรองเพิ่มเติม","Choose a USB drive, external disk or local OneDrive folder. Files are not encrypted.":"เลือก USB ฮาร์ดดิสก์ภายนอก หรือโฟลเดอร์ OneDrive บนเครื่อง ไฟล์สำรองไม่ได้เข้ารหัส",
+ "Choose folder":"เลือกโฟลเดอร์","Sync across PCs":"ซิงค์ระหว่าง PC","Choose shared folder":"เลือกโฟลเดอร์ร่วม","Sync now":"ซิงค์ตอนนี้",
+ "Choose the same trusted OneDrive or network folder on each PC. Learning, blocks and OCR are shared unencrypted. Deleted items may return.":"เลือกโฟลเดอร์ OneDrive หรือเครือข่ายเดียวกันทุกเครื่อง ใช้เฉพาะกลุ่มที่ไว้ใจได้ ข้อมูลการเรียนรู้ Block และ OCR ไม่เข้ารหัส รายการที่ลบอาจกลับมาเมื่อรวมข้อมูล","Disconnect":"ยกเลิกการเชื่อมต่อ","Folder unavailable.":"ไม่พบโฟลเดอร์หรือไม่สามารถเขียนไฟล์ได้","Choose a different folder.":"โปรดเลือกโฟลเดอร์อื่น",
+ "Only local backups are enabled.":"สำรองบนพีซีเท่านั้น","Waiting for the original drive or write access. Retrying every 30 seconds.":"รอไดรฟ์เดิมหรือสิทธิ์เขียนไฟล์ ระบบจะลองใหม่ทุก 30 วินาที",
+ "Copies saved to the selected folder.":"สำรองลงโฟลเดอร์ที่เลือกแล้ว","Ready for your first lesson.":"พร้อมสำรองเมื่อเริ่มสอน","Using existing learning data from this PC.":"โหลดข้อมูลการเรียนรู้เดิมจากพีซีแล้ว","Recovered learning data automatically.":"กู้คืนข้อมูลการเรียนรู้เดิมอัตโนมัติแล้ว",
+ "Stop additional backups? Existing copies will remain.":"หยุดสำรองเพิ่มเติมหรือไม่ ไฟล์สำรองเดิมจะยังอยู่","Select a folder in the Windows dialog.":"เลือกโฟลเดอร์ในหน้าต่าง Windows",
+
+ "Data changed. Preview again.":"ข้อมูลเปลี่ยนแล้ว กรุณาดูตัวอย่างอีกครั้ง", "Learning backups":"สำรองและย้ายข้อมูลการเรียนรู้","OCR samples":"ตัวอย่าง OCR","Only learning data is included. Keep exported files private.":"สำรองเฉพาะข้อมูลที่สอน ไม่มีไฟล์แปลน เก็บไฟล์ที่ส่งออกไว้เป็นส่วนตัว",
+ "Export":"ส่งออก (Export)","Import":"นำเข้า (Import)","Import method":"วิธีนำเข้า","Merge · prefer local corrections":"รวมข้อมูล · เก็บคำสอนเดิมเมื่อขัดกัน","Replace all learning data":"แทนที่ข้อมูลการเรียนรู้ทั้งหมด","Automatic backups":"สำรองอัตโนมัติ","Saved on changes. The 20 most recent copies stay on this PC, even after clearing lessons.":"สำรองเมื่อมีการเปลี่ยนแปลง เก็บ 20 ชุดล่าสุดบนพีซีนี้ แม้ล้างประวัติการเรียนรู้แล้ว","Preview restore":"ดูก่อนกู้คืน","Confirm import":"ยืนยันการนำเข้า",
+ "No automatic copies yet":"ยังไม่มีข้อมูลสำรอง","Automatic backup failed. Export a copy now.":"สำรองอัตโนมัติไม่สำเร็จ โปรดส่งออกไฟล์ไว้ก่อน","Backup download started.":"เริ่มดาวน์โหลดไฟล์สำรองแล้ว","Current":"ปัจจุบัน","Backup":"ในไฟล์","After import":"หลังนำเข้า","No changes needed.":"ข้อมูลตรงกันหรือมีอยู่แล้ว ไม่ต้องนำเข้าซ้ำ","This replaces all current lessons. A recovery copy will be saved first.":"จะแทนที่ข้อมูลเดิมทั้งหมด ระบบจะสำรองข้อมูลเดิมก่อน","Conflicting local entries will be kept.":"หากคำสอนขัดกัน จะเก็บข้อมูลเดิมบนเครื่องนี้","Restored. New conversions will use this data.":"นำเข้าสำเร็จ ระบบจะใช้ข้อมูลนี้เมื่อแปลงครั้งถัดไป","Invalid or incompatible backup.":"ไฟล์สำรองเสียหายหรือเวอร์ชันไม่รองรับ","Backup unavailable.":"ไม่พบไฟล์สำรอง","File exceeds 90 MB.":"ไฟล์ใหญ่เกิน 90 MB",
+
+ "Learn from edits offline":"เรียนรู้จากการแก้ไขแบบออฟไลน์","Type changes and repair choices are saved on this PC. Applies to similar items on future plans.":"จำการเปลี่ยนประเภทและการเลือกเส้นซ่อมบนพีซีนี้ ใช้กับชิ้นที่คล้ายกันในแปลนถัดไป",
+ "Undo last lesson":"ย้อนการเรียนรู้ล่าสุด","Decisions":"คำตอบที่จำไว้","Clear":"ล้าง","Confirm correct":"ยืนยันว่าถูก","Reject added lines":"เส้นที่เติมผิด","Not furniture":"ไม่ใช่เฟอร์นิเจอร์",
+ "Learned on this PC":"จำไว้บนพีซีแล้ว","Memory updated for the next conversion.":"อัปเดตความจำสำหรับการแปลงครั้งถัดไปแล้ว","Could not save or load feedback.":"บันทึกหรืออ่านความจำไม่ได้","Clear all furniture feedback on this PC?":"ล้างประวัติการเรียนรู้เฟอร์นิเจอร์ทั้งหมดบนพีซีนี้หรือไม่","Applied feedback":"ใช้คำตอบเดิม","Learning is off":"ปิดการเรียนรู้แล้ว",
+
+ "Repair this page":"ซ่อมหน้านี้","Remove":"ลบต้นแบบ","Remove this template?":"ลบเฉพาะต้นแบบนี้หรือไม่","Choose a stored example to repair recognized pieces on this page.":"เลือกต้นแบบที่บันทึกไว้เพื่อซ่อมชิ้นที่ตรวจพบในหน้านี้","Select a complete block and save it to start your library.":"เลือกบล็อกที่สมบูรณ์แล้วกดบันทึกไว้ใช้กับแปลนถัดไป",
+
+ "Use saved furniture templates":"ใช้ต้นแบบเฟอร์นิเจอร์ที่บันทึกไว้","Clear templates":"ล้างต้นแบบ","Saved templates":"ต้นแบบที่บันทึก",
+ "Use as template & repair page":"ใช้เป็นต้นแบบซ่อมทั้งหน้า","Save for future plans":"บันทึกไว้ใช้กับแปลนถัดไป","Review next":"ตรวจชิ้นถัดไป","Undo last repair":"ย้อนการซ่อมล่าสุด",
+ "Only original strokes are used as the template.":"ใช้เฉพาะเส้นเดิมของชิ้นนี้เป็นต้นแบบ ไม่รวมเส้นที่ระบบเติม","Choose a furniture type first.":"เลือกชนิดเฟอร์นิเจอร์ก่อน","Choose a clearer block.":"เลือกบล็อกที่เห็นเส้นชัดกว่านี้",
+ "Delete all furniture templates on this PC?":"ลบต้นแบบเฟอร์นิเจอร์ทั้งหมดบนพีซีนี้หรือไม่","Saved on this PC for future plans.":"บันทึกบนพีซีแล้ว ใช้ได้กับแปลนถัดไป","Matches":"ตรงกัน","Repaired pieces":"ซ่อมแล้ว","No supported gaps found.":"ไม่พบช่องว่างที่มีหลักฐานพอให้เติม","Template library is full.":"คลังต้นแบบเต็มแล้ว",
+
+ "Repair from matching furniture":"เติมเส้นจากชิ้นที่เหมือนกัน","From matching pieces":"จากชิ้นที่เหมือนกัน","Use matching pieces":"ใช้เส้นจากชิ้นต้นแบบ",
+ "Recover faint furniture lines":"กู้เส้นจางและเชื่อมรอยขาด","Keep repairs":"ใช้เส้นที่กู้คืน","Recovered segments":"เส้นที่กู้คืน",
+ "Previous piece":"ชิ้นก่อนหน้า","Next piece":"ชิ้นถัดไป","Compare":"เทียบต้นฉบับ","Other pieces":"ชิ้นอื่น ๆ",
+ "Furniture type":"ประเภทเฟอร์นิเจอร์", "Separate furniture & fixtures":"แยกเฟอร์นิเจอร์และสุขภัณฑ์รายชิ้น",
+ "Table":"โต๊ะ","Chair":"เก้าอี้","Sofa":"โซฟา","Bed":"เตียง","Basin":"อ่างล้างหน้า","Sink":"อ่างล้างจาน","Toilet":"โถสุขภัณฑ์",
+ "Solid wall hatch":"เติมผนังทึบ (Hatch)",
+ "Offline": "ออฟไลน์",
+ "How it works": "วิธีใช้",
+ "Floor plan converter": "แปลงแปลนเป็น CAD",
+ "Convert a PDF or image to editable CAD. Check the linework, labels and scale before export.": "แปลง PDF หรือรูปภาพเป็นแบบ CAD ที่แก้ไขได้ ตรวจเส้น ข้อความ และมาตราส่วนก่อนส่งออก",
+ "Source file": "ไฟล์ต้นฉบับ",
+ "Use sample": "ลองไฟล์ตัวอย่าง",
+ "Drop files or": "วางไฟล์หรือ",
+ "browse": "เลือกไฟล์",
+ "PDF, PNG, JPG, TIFF or WebP · 40 MB each": "PDF, PNG, JPG, TIFF หรือ WebP · ไม่เกิน 40 MB ต่อไฟล์",
+ "Convert all pages to ZIP": "แปลงทุกหน้าเป็น ZIP",
+ "All pages · current format and units · automatic scale per page. Preview edits apply only to single downloads.": "ทุกหน้าใช้รูปแบบและหน่วยที่เลือก ปรับมาตราส่วนแยกแต่ละหน้า การแก้ไขในตัวอย่างมีผลเฉพาะการดาวน์โหลดทีละหน้า",
+ "Stop after this page": "หยุดหลังจบหน้านี้",
+ "Download ZIP and conversion report": "ดาวน์โหลด ZIP และรายงาน",
+ "PDF page": "หน้า PDF",
+ "Automatic cleanup": "ปรับแบบอัตโนมัติ",
+ "Recognize CAD blocks": "ตรวจจับบล็อก CAD",
+ "Join wall corners & keep openings": "เชื่อมมุมผนังและเว้นช่องเปิด",
+ "Continuous double walls": "สร้างผนังเส้นคู่ต่อเนื่อง",
+ "Straighten near-square corners": "ปรับมุมใกล้ฉากให้ตั้งฉาก",
+ "Rebuild grid lines & bubbles": "สร้างเส้นกริดและวงกลมหัวกริด",
+ "Recognize dimensions": "ตรวจจับเส้นบอกขนาด",
+ "Read scanned text (OCR)": "อ่านข้อความสแกน (OCR)",
+ "Tracing, cleanup & OCR": "การลากเส้น ปรับภาพ และ OCR",
+ "Trace mode": "วิธีลากเส้น",
+ "Auto detect": "ตรวจจับอัตโนมัติ",
+ "Vector paths · PDF only": "เส้นเวกเตอร์ · เฉพาะ PDF",
+ "Centerlines": "เส้นกึ่งกลาง",
+ "Outlines": "เส้นขอบ",
+ "Raster quality": "คุณภาพภาพสแกน",
+ "High detail · 7200 px": "ละเอียดสูง · 7200 px",
+ "Fast · 2600 px": "รวดเร็ว · 2600 px",
+ "Automatic threshold": "ปรับระดับขาวดำอัตโนมัติ",
+ "Darkness threshold": "ระดับความเข้ม",
+ "Remove speckles": "ลบจุดรบกวน",
+ "Auto": "อัตโนมัติ",
+ "Strong": "มาก",
+ "Off": "ปิด",
+ "Deskew scan": "แก้ภาพเอียง",
+ "Sharpen edges": "เพิ่มความคมชัด",
+ "Thicken thin strokes": "เพิ่มความหนาเส้นบาง",
+ "Detect circles, arcs & dashes": "ตรวจหาวงกลม ส่วนโค้ง และเส้นประ",
+ "Merge overlapping linework": "รวมเส้นซ้อน",
+ "Snap to detected grid": "จัดเส้นเข้ากริดที่พบ",
+ "Group layers by source color": "แยกเลเยอร์ตามสีต้นฉบับ",
+ "Bridge small gaps": "เชื่อมช่องว่างเล็ก ๆ",
+ "Light · 0.06% of sheet": "น้อย · 0.06% ของแบบ",
+ "Medium · 0.12%": "ปานกลาง · 0.12%",
+ "Strong · 0.2%": "มาก · 0.2%",
+ "Use learned lettering": "ใช้ตัวอักษรที่สอนไว้",
+ "Teach recurring labels in Review text. Only saved examples persist on this PC.": "สอนคำที่พบบ่อยในเมนูตรวจข้อความ ระบบเก็บเฉพาะตัวอย่างที่บันทึกไว้บนพีซี",
+ "Clear examples": "ล้างตัวอย่าง",
+ "Reprocessing resets your text and block edits.": "การประมวลผลใหม่จะล้างการแก้ไขข้อความและบล็อก",
+ "Scale & export": "มาตราส่วนและส่งออก",
+ "Calibrate scale": "ตั้งมาตราส่วน",
+ "Full page width": "ความกว้างเต็มหน้า",
+ "Units": "หน่วย",
+ "Millimeters": "มิลลิเมตร",
+ "Inches": "นิ้ว",
+ "Meters": "เมตร",
+ "Output format": "รูปแบบไฟล์",
+ "Download DWG": "ดาวน์โหลด DWG",
+ "Drawing preview": "ตัวอย่างแบบ",
+ "Sample": "ตัวอย่าง",
+ "Zoom out": "ย่อ",
+ "Zoom in": "ขยาย",
+ "Fit drawing": "พอดีจอ",
+ "Source": "ต้นฉบับ",
+ "Cleaned": "ปรับภาพ",
+ "Overlay": "ซ้อนภาพ",
+ "Check dimensions": "ตรวจขนาด",
+ "Review text": "ตรวจข้อความ",
+ "Reading plan…": "กำลังอ่านแบบ…",
+ "Filter preview by layer": "กรองตามเลเยอร์",
+ "All layers": "ทุกเลเยอร์",
+ "Walls": "ผนัง",
+ "Doors": "ประตู",
+ "Windows": "หน้าต่าง",
+ "Furniture": "เฟอร์นิเจอร์",
+ "Filter the preview or click a block to edit it. All layers are exported.": "กรองภาพตัวอย่างหรือแตะบล็อกเพื่อแก้ไข ระบบจะส่งออกทุกเลเยอร์",
+ "Block layer": "เลเยอร์บล็อก",
+ "Original lines": "เส้นต้นฉบับ",
+ "Use traced shape": "ใช้เส้นที่ลากตามภาพ",
+ "Reset": "คืนค่า",
+ "Done": "เสร็จ",
+ "CAD blocks": "บล็อก CAD",
+ "Grid lines": "เส้นกริด",
+ "Dimensions": "ขนาด",
+ "Editable labels": "ข้อความแก้ไขได้",
+ "Linework": "เส้น",
+ "Grid": "กริด",
+ "Text": "ข้อความ",
+ "Convert a floor plan": "วิธีแปลงแปลน",
+ "Got it": "เข้าใจแล้ว",
+ "Review editable text": "ตรวจและแก้ไขข้อความ",
+ "Compare labels with the source. Changes apply immediately. Teach saves a scanned example for future conversions on this PC. Clear an entry to omit it from export. Percentages show OCR confidence. Inferred sequence labels are flagged at 50%.": "เทียบกับต้นฉบับ แก้ไขแล้วมีผลทันที กดสอนเพื่อเก็บตัวอย่างบนพีซี ลบข้อความเพื่อไม่ส่งออก เปอร์เซ็นต์แสดงความมั่นใจของ OCR ค่าที่อนุมานจากลำดับแสดงที่ 50%",
+ "Search labels": "ค้นหาข้อความ",
+ "Label source": "ที่มาของข้อความ",
+ "All labels": "ทุกข้อความ",
+ "Source values are read from the plan and assumed to be millimeters. CAD lengths follow the current scale. Choose a reliable span to rescale the whole drawing. Check the other spans after changing scale.": "ระบบถือว่าค่าต้นฉบับเป็นมิลลิเมตร ระยะ CAD ขึ้นกับมาตราส่วน เลือกระยะที่เชื่อถือได้เพื่อปรับทั้งแบบ แล้วตรวจระยะอื่นอีกครั้ง",
+ "Known distance": "ระยะที่ทราบ",
+ "Cancel": "ยกเลิก",
+ "Apply scale": "ใช้มาตราส่วน",
+ "Teach": "สอน",
+ "Save the corrected example on this PC for future recognition": "บันทึกตัวอย่างที่แก้ไขบนพีซีเพื่อใช้ครั้งถัดไป",
+ "Saved": "บันทึกแล้ว",
+ "Enter the correct text first.": "กรอกข้อความที่ถูกต้องก่อน",
+ "Example saved locally. Future scans will use it when a close match is found.": "บันทึกแล้ว ระบบจะใช้เมื่อพบข้อความที่คล้ายกัน",
+ "Delete all saved OCR examples on this PC?": "ลบตัวอย่าง OCR ทั้งหมดบนพีซีนี้หรือไม่",
+ "Creating archive…": "กำลังสร้าง ZIP…",
+ "Starting": "กำลังเริ่ม",
+ "Stopped": "หยุดแล้ว",
+ "Complete": "เสร็จแล้ว",
+ "Cancel calibration": "ยกเลิกการตั้งค่า",
+ "Click the first endpoint of a known distance. Scroll to zoom.": "แตะจุดแรกของระยะที่ทราบ ใช้ปุ่ม + เพื่อขยาย",
+ "Choose a point inside the source sheet.": "เลือกจุดภายในแบบ",
+ "Click the second endpoint.": "แตะจุดที่สอง",
+ "Custom scale · check a second distance in CAD.": "ตั้งมาตราส่วนเองแล้ว โปรดตรวจอีกระยะใน CAD",
+ "Using sheet size. Calibrate for real-world dimensions.": "ใช้ขนาดกระดาษ โปรดตั้งมาตราส่วนให้ตรงระยะจริง",
+ "Find": "ค้น",
+ "Use scale": "ใช้ค่านี้",
+ "Span": "ช่วง",
+ "Source (mm)": "ต้นฉบับ (มม.)",
+ "Unread": "อ่านไม่ได้",
+ "All reconstructed spans agree within 1%. Verify the units against the original.": "ทุกระยะคลาดเคลื่อนไม่เกิน 1% โปรดตรวจหน่วยกับต้นฉบับ",
+ "Reading the sheet": "กำลังอ่านแบบ",
+ "Checking labels and dimensions": "กำลังตรวจข้อความและขนาด",
+ "Building CAD geometry": "กำลังสร้างแบบ CAD",
+ "Processing…": "กำลังประมวลผล…",
+ "Select a nonempty file up to 40 MB.": "เลือกไฟล์ที่มีข้อมูลไม่เกิน 40 MB",
+ "No linework found. Try another page, trace mode or threshold.": "ไม่พบเส้น ลองเปลี่ยนหน้า วิธีลากเส้น หรือระดับความเข้ม",
+ "No preview": "ไม่มีตัวอย่าง",
+ "Drop files or browse": "วางไฟล์หรือแตะเพื่อเลือกไฟล์",
+ "Click to replace file": "แตะเพื่อเปลี่ยนไฟล์",
+ "Enter a positive width.": "กรอกความกว้างที่มากกว่าศูนย์",
+ "Writing and checking drawing…": "กำลังเขียนและตรวจสอบแบบ…",
+ "Vector PDF": "PDF เวกเตอร์",
+ "Conversion failed. Check your file and settings.": "แปลงไม่สำเร็จ ตรวจสอบไฟล์และการตั้งค่า",
+ "Vector mode requires a vector PDF.": "โหมดเวกเตอร์ต้องใช้ PDF เวกเตอร์",
+ "Unlock the PDF first.": "โปรดปลดล็อก PDF ก่อน",
+ "Choose a valid page.": "เลือกหน้าที่มีอยู่ในไฟล์",
+ "Please use an image under 60 megapixels.": "ใช้ภาพขนาดไม่เกิน 60 ล้านพิกเซล",
+ "Too much detail. Crop the image or adjust the threshold.": "รายละเอียดมากเกินไป โปรดครอบภาพหรือปรับความเข้ม",
+ "Over 85,000 entities. Crop to a smaller area.": "เกิน 85,000 รายการ โปรดครอบภาพให้เล็กลง",
+ "Failed to fetch": "เชื่อมต่อพีซีไม่ได้ โปรดตรวจเครือข่าย",
+ " saved examples": " ตัวอย่างที่บันทึก",
+ "Convert ": "แปลง ",
+ " files to ZIP": " ไฟล์เป็น ZIP",
+ " saved · ": " สำเร็จ · ",
+ " failed": " ล้มเหลว",
+ " wall groups · ": " กลุ่มผนัง · ",
+ " openings protected · ": " ช่องเปิด · ",
+ " strokes trimmed": " เส้นที่ตัด",
+ " wall ends adjusted · ": " ปลายผนังที่ปรับ · ",
+ " openings held in place": " ช่องเปิดที่คงไว้",
+ " circles · ": " วงกลม · ",
+ " arcs · ": " ส่วนโค้ง · ",
+ " dashed lines · ": " เส้นประ · ",
+ " dimensions": " มิติ",
+ "Known distance (": "ระยะที่ทราบ (",
+ "Estimated from ": "ประมาณจาก ",
+ " matching spans, assuming mm. Verify scale.": " ช่วงที่ตรงกันในหน่วย มม. โปรดตรวจมาตราส่วน",
+ " labels · lowest confidence first": " ข้อความ · เรียงจากความมั่นใจต่ำสุด",
+ "Showing 400 of ": "แสดง 400 จาก ",
+ " labels. Narrow the search to see more.": " ข้อความ โปรดระบุคำค้นให้ละเอียดขึ้น",
+ " spans unreadable or differing by more than 1%. Verify against the original.": " ช่วงอ่านไม่ได้หรือคลาดเคลื่อนเกิน 1% โปรดตรวจต้นฉบับ",
+ " s": " วินาที",
+ " paths adjusted · ": " เส้นที่ปรับ · ",
+ "° deskew": "° แก้เอียง",
+ " entities · ": " รายการ · สูง ",
+ " high": " ",
+ " · deskewed ": " · แก้เอียง ",
+ " paths adjusted": " เส้นที่ปรับ",
+ " of ": " จาก ",
+ " files · previewing the first": " ไฟล์ · แสดงไฟล์แรก",
+ "Download ": "ดาวน์โหลด ",
+ "Edit ": "แก้ไข ",
+ " label ": " ข้อความ "
+}
+let thai=false,started=false
+const tr=s=>thai?(translations[s]??s):s
+const content=document.getElementById('workspace')
+wordmark.append(content.querySelector('.brand').cloneNode(true))
+const guideThai=[
+'เลือกไฟล์เดียวหรือหลายไฟล์ ตัวอย่างแสดงไฟล์แรก เลือก ZIP เพื่อแปลงทุกหน้า ระบบคำนวณมาตราส่วนแยกแต่ละหน้า ควรตรวจรายงานหลังแปลง',
+'ลากเพื่อเลื่อน ใช้สองนิ้วหรือปุ่ม + และ − เพื่อซูม เลือกซ้อนภาพเพื่อตรวจเส้นกับต้นฉบับ เมนูตรวจข้อความใช้แก้ OCR และสอนตัวอย่างใหม่ การเปลี่ยนการปรับภาพจะเริ่มประมวลผลใหม่',
+'ตรวจขนาดในหน่วยมิลลิเมตร หรือตั้งมาตราส่วนโดยเลือกสองจุดที่ทราบระยะจริง แล้วตรวจอีกระยะใน CAD',
+'ระบบเชื่อมมุมผนังและเว้นช่องเปิดที่ตรวจพบ ผนังเส้นคู่ต่อเนื่องจะรวมเป็นบล็อกตามแนวที่เชื่อมกัน ความหนาจากภาพสแกนเป็นค่าประมาณ แตะบล็อกเพื่อเปลี่ยนเลเยอร์หรือคืนเส้นเดิม การกรองเลเยอร์มีผลเฉพาะภาพตัวอย่าง']
+content.querySelectorAll('#guide p').forEach((p,i)=>translations[p.textContent]=guideThai[i])
+const labels=[]
+const walker=document.createTreeWalker(content,NodeFilter.SHOW_TEXT)
+while(walker.nextNode()){
+ const node=walker.currentNode,raw=node.data,key=raw.trim()
+ if(Object.hasOwn(translations,key))labels.push(()=>node.data=raw.replace(key,tr(key)))
+}
+for(const el of content.querySelectorAll('[title],[placeholder],[aria-label]')){
+ for(const attr of ['title','placeholder','aria-label']){
+  const s=el.getAttribute(attr)
+  if(s)labels.push(()=>el.setAttribute(attr,tr(s)))
+ }
+}
+function chooseLanguage(lang){
+ thai=lang==='th'
+ document.documentElement.lang=lang
+ document.title='Traceform · '+tr('Floor plan converter')
+ choose.hidden=true;quick.hidden=false
+ quickTitle.textContent=thai?'แปลงแปลนใน 3 ขั้นตอน':'Convert a plan in 3 steps'
+ const steps=thai?[
+ ['เลือกไฟล์','เปิด PDF หรือรูปภาพ หรือลองใช้ไฟล์ตัวอย่าง'],
+ ['ตรวจแบบ','ซูมดูเส้น ซ้อนภาพเทียบต้นฉบับ แล้วตรวจข้อความและมาตราส่วน'],
+ ['ดาวน์โหลด','เลือกหน่วยและรูปแบบ DWG หรือ DXF แล้วกดดาวน์โหลด']
+ ]:[
+ ['Choose a file','Open a PDF or image, or try the sample.'],
+ ['Check the drawing','Zoom in and use Overlay to compare lines. Check labels and scale.'],
+ ['Download','Choose your units, select DWG or DXF, then download.']]
+ howList.replaceChildren()
+ for(const [a,b] of steps){
+  const li=document.createElement('li'),title=document.createElement('b'),desc=document.createElement('span')
+  title.textContent=a;desc.textContent=b;li.append(title,desc);howList.append(li)
+ }
+ enterApp.textContent=thai?'เข้าใช้งาน  →':'Open converter  →'
+ backLang.textContent=thai?'← เปลี่ยนภาษา':'← Change language'
+ quickTitle.focus()
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>chooseLanguage(b.dataset.lang))
+backLang.onclick=langBtn.onclick=()=>{
+ content.hidden=true;intro.hidden=false;choose.hidden=false;quick.hidden=true
+ document.documentElement.lang='en';window.scrollTo(0,0)
+}
+enterApp.onclick=()=>{
+ labels.forEach(fn=>fn())
+ langBtn.textContent=thai?'EN / ไทย':'ไทย / EN'
+ intro.hidden=true;content.hidden=false;window.scrollTo(0,0)
+ feedbackRequest({op:'count'})
+ libraryApi({}).then(libraryCount).catch(e=>storedCount.textContent=tr(e.message))
+ fontAction().catch(e=>fontCount.textContent=tr(e.message))
+ if(!started){started=true;load()}
+ else{
+  saveText.textContent=tr('Download ')+fmt.toUpperCase()
+  if(src){filename.textContent=isSample?tr('Drop files or browse'):src.name
+   hint.textContent=isSample?tr('PDF, PNG, JPG, TIFF or WebP · 40 MB each'):queue.length>1?queue.length+tr(' files · previewing the first'):tr('Click to replace file')}
+  if(data){dim();kind.textContent=kindLabel(data);editBlock(selectedBlock)}
+  if(queue.length>1)runBatch.textContent=tr('Convert ')+queue.length+tr(' files to ZIP')
+ }
+}
+function kindLabel(o){return tr(o.kind)+(o.angle?tr(' · deskewed ')+o.angle+'°':'')+' · '+o.fixed+tr(' paths adjusted')}
+const fingers=new Map()
+function pinch(){
+ const [a,b]=fingers.values(),r=view.getBoundingClientRect()
+ return [(a[0]+b[0]-r.left-r.right)/2,(a[1]+b[1]-r.top-r.bottom)/2,Math.hypot(a[0]-b[0],a[1]-b[1])]
+}
+view.onpointerdown=e=>{
+ originPointer=[e.clientX,e.clientY];if(points)return
+ view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,originPointer)
+ if(fingers.size>1){originPointer=null;drag=null;return}
+ drag=[e.clientX-x,e.clientY-y]
+}
+view.onpointermove=e=>{
+ if(!fingers.has(e.pointerId))return
+ const prev=fingers.size===2?pinch():null
+ fingers.set(e.pointerId,[e.clientX,e.clientY])
+ if(prev){
+  const [a,b,d]=pinch()
+  x+=a-prev[0];y+=b-prev[1];scale(d/Math.max(prev[2],1),a,b)
+ }else if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];draw()}
+}
+view.onlostpointercapture=view.onpointercancel=e=>{
+ fingers.delete(e.pointerId);drag=null
+ if(fingers.size===1){const [a,b]=fingers.values().next().value;drag=[a-x,b-y]}
+}
+for(const area of document.querySelectorAll('aside>div,article>section')){
+ const h=area.querySelector('h2'),btn=document.createElement('button')
+ btn.className='fold';btn.setAttribute('aria-expanded','true')
+ btn.append(...h.childNodes);h.append(btn)
+ area.classList.add('topic')
+ btn.onclick=()=>{
+  const closed=area.classList.toggle('folded')
+  btn.setAttribute('aria-expanded',String(!closed))
+ }
+}
+function openPreview(){
+ const btn=document.querySelector('section.folded .fold')
+ if(btn)btn.click()
+ if(matchMedia('(max-width:900px)').matches)stage.scrollIntoView({block:'center'})
+}
+calibrate.addEventListener('click',openPreview)
+file.addEventListener('change',()=>{if(file.files.length)openPreview()})
+
+
+const $=id=>document.getElementById(id)
+document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+b.dataset.i+'"/></svg>'))
+let data,src,isSample,fmt='dwg',z=1,x=0,y=0,seq=0,mm=1,drag
+const ctx=view.getContext('2d'),factor=()=>({1:25.4,4:1,6:1000}[$('unit').value])
+let queue=[],activeJob='',stopping=false
+function settingsQuery(){
+ const flags={feedback:+learnEdits.checked,learnedPieces:+learnedPieces.checked,peers:+peers.checked,heal:+heal.checked,furnish:+furnish.checked,hatch:+hatch.checked,quality:quality.value,mode:mode.value,threshold:threshold.value,gap:gap.value,speckle:speckle.value}
+ for(const id of ['network','corners','autoThreshold','objects','straight','grid','dimensions','ocr','color','font','sharpen','thicken','deskew','snap','native','merge'])flags[id]=+$(id).checked
+ return flags
+}
+async function api(endpoint,body='{}'){
+ const res=await fetch(endpoint,{method:'POST',body})
+ if(!res.ok)throw Error(await res.text())
+ return await res.json()
+}
+async function fontAction(v={}){
+ const info=await api('./font',JSON.stringify(v))
+ fontCount.textContent=info.count+tr(' saved examples')
+ eraseFont.disabled=info.count==0
+}
+eraseFont.onclick=async()=>{
+ if(confirm(tr('Delete all saved OCR examples on this PC?')))await fontAction({clear:true})
+}
+
+function teachButton(i,box){
+ const b=document.createElement('button');b.textContent=tr('Teach')
+ b.title=tr('Save the corrected example on this PC for future recognition')
+ if(!data.examples[i]){b.hidden=true;return b}
+ b.onclick=async()=>{
+  if(!box.value.trim()){focusNote.textContent=tr('Enter the correct text first.');return}
+  try{
+   await fontAction({sample:data.examples[i],word:box.value})
+   b.textContent=tr('Saved');focusNote.textContent=tr('Example saved locally. Future scans will use it when a close match is found.')
+  }catch(e){focusNote.textContent=tr(e.message)}
+ }
+ box.addEventListener('input',()=>b.textContent=tr('Teach'))
+ return b
+}
+function selectFiles(list){
+ if(activeJob)return
+ queue=Array.from(list)
+ if(!queue.length)return
+ batchReport.textContent='';zipLink.hidden=true
+ runBatch.textContent=queue.length>1?tr('Convert ')+queue.length+tr(' files to ZIP'):tr('Convert all pages to ZIP')
+ batchArea.hidden=false
+ load(queue[0])
+}
+function jobInfo(state){
+ batchReport.textContent=tr(state.status).replace(/ · page (\d+) of (\d+)$/,thai?' · หน้า $1 จาก $2':'$&')+' · '+state.ok+tr(' saved · ')+state.failed+tr(' failed')
+}
+stopBatch.onclick=()=>{
+ stopping=true;stopBatch.disabled=true
+ if(activeJob)api('./jobs/stop?key='+activeJob).catch(()=>{})
+}
+runBatch.onclick=async()=>{
+ if(activeJob||!queue.length)return
+ await pendingFeedback
+ let params={...settingsQuery(),unit:unit.value,format:fmt}
+ let poll
+ runBatch.disabled=sample.disabled=drop.disabled=true;stopBatch.hidden=false;stopBatch.disabled=false
+ stopping=false;batchReport.textContent=tr('Creating archive…');zipLink.hidden=true
+ try{
+  activeJob=(await api('./jobs/start')).key
+  poll=setInterval(async()=>{try{if(activeJob)jobInfo(await api('./jobs/state?key='+activeJob))}catch{}},1100)
+  for(const file of queue){
+   if(stopping)break
+   const query=new URLSearchParams({...params,key:activeJob,name:file.name})
+   if(file.size>41943040||!file.size){
+     await api('./jobs/add?'+query,'Invalid input')
+     continue
+   }
+   const report=await api('./jobs/add?'+query,file)
+   jobInfo(report)
+  }
+  clearInterval(poll)
+  const result=await api('./jobs/finish?key='+activeJob)
+  jobInfo(result)
+  zipLink.href='./archive/'+activeJob;zipLink.hidden=false;zipLink.click()
+ }catch(e){batchReport.textContent=tr(e.message)}
+ finally{clearInterval(poll);activeJob='';runBatch.disabled=sample.disabled=drop.disabled=false;stopBatch.hidden=true}
+}
+const pen=['#c1d3ea','#ff6964','#fbd23d','#70e393','#6debf8','#789fff','#f797ff']
+function curveShape(c,k,color){
+ const [mode,a,b,r,s=0,t=2*Math.PI]=c
+ ctx.beginPath();ctx.arc(a,b,r,-t,-s);ctx.lineWidth=1.15/k;ctx.strokeStyle=color;ctx.stroke()
+}
+function detailSummary(){
+ const fitReport=data.wallfit
+ joinReport.hidden=!fitReport
+ if(fitReport)joinReport.textContent=fitReport.networks ? fitReport.networks+tr(' wall groups · ')+fitReport.openings+tr(' openings protected · ')+fitReport.trimmed+tr(' strokes trimmed') : fitReport.joined+tr(' wall ends adjusted · ')+fitReport.protected+tr(' openings held in place')
+
+ const all=Object.values(data.curves)
+ const round=all.filter(c=>c[0]=='R').length+data.circles.length
+ const arcs=all.filter(c=>c[0]=='A').length+data.blocks.filter(b=>b.type!='Lines'&&!b.traced&&b.arcs.length).length
+ entityDetails.textContent=round+tr(' circles · ')+arcs+tr(' arcs · ')+data.dashes.length+tr(' dashed lines · ')+data.dims.length+tr(' dimensions')
+}
+
+
+let proofImage=new Image(),layer='cad',photo=new Image(),points=null,focus=-1,custom=false,paintScale=1,changed=false,progress
+const colors={Grid:'#86c3ff',OCR:'#79edc2',PDF:'#79edc2'}
+const unitName=()=>({4:'mm',1:'in',6:'m'}[unit.value])
+const blockTypes={Walls:'#f1f5fa',Doors:'#ff9767',Windows:'#42dbfb',Furniture:'#95d8a9'}
+let selectedBlock=null,isolate='',originPointer=null,muted=new Set(),blockCount=0
+let lastMaster=null,reviewPos=-1
+const libraryApi=payload=>api('./templates',JSON.stringify(payload))
+function libraryCount({count}){
+ storedCount.textContent=tr('Saved templates')+' · '+count
+ forgetPieces.disabled=!count
+}
+function basePiece(b){
+ const n=b.peerCount||0
+ return {item:b.item,lines:b.lines.slice(0,b.lines.length-n),repairs:(b.repairs||0)-n}
+}
+let stagedBackup=null
+function backupMessage(message,error=false){
+ backupMsg.classList.toggle('error',error)
+ backupMsg.textContent=message
+}
+function resetBackup(){
+ stagedBackup=null
+ applyImport.hidden=backupPreview.hidden=true
+ backupMessage('')
+}
+async function backupStatus(status){
+ status=status||await api('./backup/status')
+ const info=status.teamInfo||{}
+ teamPath.textContent=status.team
+ leavePC.hidden=pullPC.hidden=!!(!status.team)
+ teamStatus.textContent=!status.team?(thai?'ยังไม่ได้เชื่อมต่อ':'Disconnected'):info.waiting?
+ (thai?'รอตรวจโฟลเดอร์หรือสิทธิ์เขียน ลองใหม่ทุก 30 วินาที':'Waiting for folder or write access. Retrying every 30 seconds.'):
+ (thai?'ตรวจโฟลเดอร์เมื่อ ':'Folder checked ')+info.checked+(thai?' • เครื่องอื่น ':' • Other PCs ')+info.peers+(info.bad?(thai?' • ข้ามไฟล์ที่อ่านไม่ได้ ':' • Unreadable files skipped ')+info.bad:'')
+ drivePath.textContent=status.external
+ driveStatus.classList.toggle('pending',status.pending)
+ driveStatus.textContent=tr(!status.external?'Only local backups are enabled.':status.pending?'Waiting for the original drive or write access. Retrying every 30 seconds.':status.synced?'Copies saved to the selected folder.':'Ready for your first lesson.')
+ autoRestore.textContent=status.source?tr(status.source==='profile'?'Using existing learning data from this PC.':'Recovered learning data automatically.'):''
+ disconnectDrive.hidden=syncDrive.hidden=!status.external
+ backupNumbers.querySelectorAll('b').forEach((el,i)=>el.textContent=status.counts[i])
+ backupFolder.textContent=status.folder
+ backupHistory.replaceChildren()
+ for(const file of status.files){
+  const stamp=file.replace(/^TF-(....)(..)(..)-(..)(..)(..)-.*$/,'$1-$2-$3  $4:$5:$6')
+  backupHistory.add(new Option(stamp,file))
+ }
+ if(!status.files.length)backupHistory.add(new Option(tr('No automatic copies yet'),'')) 
+ restoreLocal.disabled=backupHistory.disabled=!status.files.length
+ if(status.warning)backupMessage(tr('Automatic backup failed. Export a copy now.'),true)
+}
+async function changeDrive(op){
+ if(op==='disconnect'&&!confirm(tr('Stop additional backups? Existing copies will remain.')))return
+ resetBackup()
+ chooseDrive.disabled=syncDrive.disabled=disconnectDrive.disabled=true
+ const shared=['join','pull','leave'].includes(op)
+ joinPC.disabled=pullPC.disabled=leavePC.disabled=true
+ if(shared)teamStatus.textContent=thai?'กำลังเชื่อมต่อ…':'Connecting…'
+ if(op==='choose')driveStatus.textContent=tr('Select a folder in the Windows dialog.')
+ try{await backupStatus(await api('./backup/'+op))}
+ catch(e){if(shared){teamStatus.textContent=tr('Folder unavailable.');return}driveStatus.textContent=tr('Folder unavailable.');driveStatus.classList.add('pending')}
+ finally{
+ joinPC.disabled=pullPC.disabled=leavePC.disabled=false
+ if(shared)setTimeout(()=>{if(backupDialog.open&&!stagedBackup)backupStatus().catch(()=>{})},1200)
+ chooseDrive.disabled=syncDrive.disabled=disconnectDrive.disabled=false}
+}
+joinPC.onclick=()=>changeDrive('join')
+leavePC.onclick=()=>{if(confirm(thai?'หยุดซิงค์และเก็บไฟล์เดิมไว้หรือไม่':'Stop syncing and keep existing files?'))changeDrive('leave')}
+pullPC.onclick=()=>changeDrive('pull')
+chooseDrive.onclick=()=>changeDrive('choose')
+syncDrive.onclick=()=>changeDrive('sync')
+disconnectDrive.onclick=()=>changeDrive('disconnect')
+setInterval(async()=>{
+ if(backupDialog.open&&!chooseDrive.disabled&&(teamPath.textContent||driveStatus.classList.contains('pending'))&&!stagedBackup){
+  try{await backupStatus()}catch{}
+ }
+},31000)
+backupLaunch.onclick=async()=>{
+ resetBackup();backupMode.value='merge';backupDialog.showModal()
+ await pendingFeedback
+ try{await backupStatus()}catch(e){backupMessage(tr(e.message),true)}
+}
+backupClose.onclick=()=>backupDialog.close()
+backupDialog.onclose=resetBackup
+backupHistory.onchange=backupMode.onchange=resetBackup
+exportLearn.onclick=async()=>{
+ try{
+  await pendingFeedback
+  const res=await fetch('./backup/export',{method:'POST',body:'{}'})
+  if(!res.ok)throw Error(await res.text())
+  const a=document.createElement('a')
+  a.download='Traceform-'+new Date().toISOString().replace(/[:.]/g,'-')+'.traceform.json'
+  a.href=URL.createObjectURL(await res.blob())
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+  backupMessage(tr('Backup download started.'))
+ }catch(e){backupMessage(tr(e.message),true)}
+}
+function countSummary(values){
+ return values.map((v,i)=>tr(['Decisions','Saved templates','OCR samples'][i])+' '+v).join(' · ')
+}
+async function stageImport(file,name){
+ resetBackup()
+ const mode=backupMode.value
+ const query='?'+new URLSearchParams({mode,file:file?'':name})
+ const ticket={query,body:file||'{}'}
+ stagedBackup=ticket
+ try{
+  if(file&&file.size>90*1024*1024)throw Error('File exceeds 90 MB.')
+  const summary=await api('./backup/preview'+query,ticket.body)
+  if(ticket!==stagedBackup)return
+  ticket.query+='&token='+summary.token
+  backupPreview.textContent=[name,tr('Current')+' · '+countSummary(summary.before),tr('Backup')+' · '+countSummary(summary.incoming),tr('After import')+' · '+countSummary(summary.after)].join('\n')
+  backupPreview.hidden=false;applyImport.hidden=!summary.changed
+  if(!summary.changed)backupMessage(tr('No changes needed.'))
+  else backupMessage(tr(mode==='replace'?'This replaces all current lessons. A recovery copy will be saved first.':'Conflicting local entries will be kept.'),mode==='replace')
+  backupPreview.scrollIntoView({block:'nearest'})
+ }catch(e){if(ticket===stagedBackup)backupMessage(tr(e.message),true)}
+}
+importLearn.onclick=()=>{backupInput.value='';backupInput.click()}
+backupInput.onchange=()=>{const f=backupInput.files[0];if(f)stageImport(f,f.name)}
+restoreLocal.onclick=()=>stageImport(null,backupHistory.value)
+applyImport.onclick=async()=>{
+ const ticket=stagedBackup
+ if(!ticket)return
+ applyImport.disabled=true
+ try{
+  await api('./backup/import'+ticket.query,ticket.body)
+  resetBackup()
+  await Promise.all([feedbackRequest({op:'count'}),libraryApi({}).then(libraryCount),fontAction()])
+  backupMessage(tr('Restored. New conversions will use this data.'))
+  await backupStatus()
+ }catch(e){backupMessage(tr(e.message),true)}
+ finally{applyImport.disabled=false}
+}
+backupLaunch.hidden=location.hostname!=='127.0.0.1'
+
+
+let pendingFeedback=Promise.resolve()
+function learningMessage(s){
+ memoryStatus.textContent=s
+ decisionStatus.textContent=s
+}
+function rememberDecision(b,change){
+ if(!learnEdits.checked||!b||b.original!=='Furniture'||!b.footprint)return
+ const payload={op:'teach',lines:b.lines.slice(0,b.lines.length-(b.repairs||0)),...change}
+ return feedbackRequest(payload)
+}
+function feedbackRequest(payload){
+ const body=JSON.stringify(payload)
+ pendingFeedback=pendingFeedback.then(async()=>{
+  try{
+   const info=await api('./feedback',body)
+   decisionCount.textContent=tr('Decisions')+' · '+info.count
+   undoDecision.disabled=clearDecisions.disabled=!info.count
+   if(payload.op==='teach')learningMessage(tr('Learned on this PC')+' · '+info.count)
+   if(payload.op==='undo'||payload.op==='clear')learningMessage(tr('Memory updated for the next conversion.'))
+  }catch(e){learningMessage(tr('Could not save or load feedback.')+' '+tr(e.message))}
+ })
+ return pendingFeedback
+}
+undoDecision.onclick=()=>feedbackRequest({op:'undo'})
+clearDecisions.onclick=()=>{
+ if(confirm(tr('Clear all furniture feedback on this PC?')))feedbackRequest({op:'clear'})
+}
+confirmPiece.onclick=()=>{
+ const b=selectedBlock
+ if(!b)return
+ rememberDecision(b,{kind:b.item||'',confirmed:true,accepted:blockStrokes(b),peer:b.peerCount?!b.omitPeer:undefined,heal:b.repairs>(b.peerCount||0)?!b.omitRepairs:undefined})
+}
+rejectRepair.onclick=()=>{
+ const b=selectedBlock
+ if(!b)return
+ const change={}
+ if(b.peerCount&&!b.omitPeer){change.peer=false;b.omitPeer=true}
+ if((b.repairs||0)>(b.peerCount||0)&&!b.omitRepairs){change.heal=false;b.omitRepairs=true}
+ if(Object.keys(change).length)rememberDecision(b,change)
+ changed=true;ocrEdits.hidden=false;syncBlocks()
+}
+notPiece.onclick=()=>{
+ classChoice.value='Lines'
+ modifyBlock()
+}
+
+
+function showMaster(b){
+ decisionTools.hidden=!learnEdits.checked||!b?.footprint||b.original!=='Furniture'||b.type!=='Furniture'
+ rejectRepair.hidden=!(b&&((b.peerCount&&!b.omitPeer)||((b.repairs||0)>(b.peerCount||0)&&!b.omitRepairs)))
+ decisionStatus.textContent=b?.feedbackMatch?tr('Applied feedback'):''
+
+ masterTools.hidden=!(b&&b.type==='Furniture'&&b.footprint)
+ if(masterTools.hidden)return
+ useMaster.disabled=saveMaster.disabled=!b.item
+ masterTip.textContent=b.item?tr('Only original strokes are used as the template.'):tr('Choose a furniture type first.')
+}
+forgetPieces.onclick=async()=>{
+ if(!confirm(tr('Delete all furniture templates on this PC?')))return
+ try{libraryCount(await libraryApi({op:'clear'}))}catch(e){storedCount.textContent=tr(e.message)}
+}
+saveMaster.onclick=async()=>{
+ const b=selectedBlock
+ if(!b?.item)return
+ saveMaster.disabled=true
+ try{
+  libraryCount(await libraryApi({op:'remember',source:basePiece(b)}))
+  if(selectedBlock===b)masterTip.textContent=tr('Saved on this PC for future plans.')
+ }catch(e){masterTip.textContent=tr(e.message)}
+ finally{saveMaster.disabled=false}
+}
+function clearMaster(){
+ lastMaster=null;reviewPos=-1;masterLog.hidden=true
+}
+storedCount.onclick=async()=>{
+ catalog.showModal()
+ catalogGrid.replaceChildren()
+ catalogNote.textContent='…'
+ try{renderCatalog(await libraryApi({op:'list'}))}catch(e){catalogNote.textContent=tr(e.message)}
+}
+function renderCatalog(result){
+ libraryCount(result)
+ catalogGrid.replaceChildren()
+ catalogNote.textContent=tr(result.count?'Choose a stored example to repair recognized pieces on this page.':'Select a complete block and save it to start your library.')
+ for(const entry of result.entries){
+  const card=document.createElement('div')
+  const title=document.createElement('strong')
+  title.textContent=tr(entry.item)
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','-56 -56 112 112')
+  const path=document.createElementNS(svg.namespaceURI,'path')
+  const lines=entry.lines.map(line=>line.map(([x,y])=>[x*entry.size[0]*100,y*entry.size[1]*100]))
+  path.setAttribute('d',lines.map(line=>'M'+line.join('L')).join(' '))
+  svg.append(path)
+  const apply=document.createElement('button'),remove=document.createElement('button')
+  apply.className='active';apply.textContent=tr('Repair this page')
+  apply.disabled=!data?.blocks.some(b=>b.type==='Furniture'&&b.item===entry.item&&b.footprint)
+  apply.onclick=async()=>{
+   apply.disabled=true
+   try{await repairPage({item:entry.item,lines,stored:true})}finally{apply.disabled=false}
+  }
+  remove.className='remove';remove.textContent=tr('Remove')
+  remove.onclick=async()=>{
+   if(!confirm(tr('Remove this template?')))return
+   try{renderCatalog(await libraryApi({op:'remove',entry}))}catch(e){catalogNote.textContent=tr(e.message)}
+  }
+  card.append(title,svg,apply,remove);catalogGrid.append(card)
+ }
+}
+useMaster.onclick=()=>repairPage(selectedBlock)
+async function repairPage(src){
+ const pageData=data,notice=src?.stored?catalogNote:masterTip
+ if(!src?.item)return
+ const targets=[]
+ data.blocks.forEach((b,index)=>{
+  if(b!==src&&b.type==='Furniture'&&b.item===src.item&&b.footprint)
+   targets.push({...basePiece(b),index,box:b.box,footprint:b.footprint})
+ })
+ useMaster.disabled=true
+ try{
+  const result=await libraryApi({op:'apply',normalize:!!src.stored,source:basePiece(src),targets,texts:data.texts.map(t=>[...t.slice(0,5),""])})
+  if(data!==pageData||(src.stored?!catalog.open:selectedBlock!==src))return
+  if(!result.edits.length){
+   notice.textContent=tr('Matches')+' '+result.matched+' · '+tr('No supported gaps found.')
+   return
+  }
+  const saved=[]
+  for(const edit of result.edits){
+   const b=data.blocks[edit.index]
+   if(b.type!=='Furniture'||b.item!==src.item)continue
+   const base=basePiece(b)
+   saved.push({b,before:{lines:b.lines,peerCount:b.peerCount,repairs:b.repairs,omitPeer:b.omitPeer,learnedCount:b.learnedCount,fine:b.fine}})
+   b.lines=base.lines.concat(edit.lines)
+   b.repairs=base.repairs+edit.lines.length;b.peerCount=edit.lines.length
+   b.omitPeer=false;b.fine=true;b.learnedCount=0
+  }
+  if(!saved.length)return
+  if(src.stored)catalog.close()
+  lastMaster=saved;reviewPos=-1;changed=true;ocrEdits.hidden=false
+  masterLog.hidden=false
+  masterResult.textContent=tr(src.item)+' · '+tr('Matches')+' '+result.matched+' · '+tr('Repaired pieces')+' '+saved.length
+  syncBlocks()
+  if(src.stored)inspectMaster.click()
+ }catch(e){notice.textContent=tr(e.message)}
+ finally{useMaster.disabled=false}
+}
+inspectMaster.onclick=()=>{
+ if(!lastMaster)return
+ reviewPos=(reviewPos+1)%lastMaster.length
+ visitPiece(lastMaster[reviewPos].b)
+}
+undoMaster.onclick=()=>{
+ if(!lastMaster)return
+ for(const {b,before} of lastMaster)Object.assign(b,before)
+ clearMaster();syncBlocks()
+}
+
+
+function syncBlocks(){
+ showMaster(selectedBlock)
+ muted=new Set();blockCount=0
+ const counts={Walls:0,Doors:0,Windows:0,Furniture:0}
+ for(const b of data.blocks){
+  if(!blockTypes[b.type])continue
+  blockCount++;counts[b.type]++
+  for(const i of b.ids)muted.add(i)
+ }
+ linesN.textContent=blockCount.toLocaleString()
+ for(const b of blockTools.querySelectorAll('[data-cat]')){
+  b.classList.toggle('chosen',b.dataset.cat===isolate)
+  if(b.dataset.cat)b.querySelector('b').textContent=counts[b.dataset.cat]
+ }
+ const parts=new Map()
+ for(const b of data.blocks)if(b.type==='Furniture'){
+  const key=b.item||'Other pieces'
+  if(!parts.has(key))parts.set(key,[])
+  parts.get(key).push(b)
+ }
+ itemReport.replaceChildren()
+ for(const [name,group] of parts){
+  const btn=document.createElement('button')
+  btn.textContent=tr(name)+' × '+group.length
+  btn.setAttribute('aria-pressed',String(group.includes(selectedBlock)))
+  btn.onclick=()=>visitPiece(group[(group.indexOf(selectedBlock)+1)%group.length])
+  itemReport.append(btn)
+ }
+ const recovered=data.blocks.reduce((n,b)=>n+(b.type==='Furniture'&&!b.omitRepairs?(b.repairs||0)-(b.peerCount||0):0),0)
+ if(recovered){
+  const label=document.createElement('span')
+  label.style.alignSelf='center';label.textContent=tr('Recovered segments')+' '+recovered
+  itemReport.append(label)
+ }
+ if(data.feedbackCount){
+  const note=document.createElement('span')
+  note.textContent=tr('Applied feedback')+' · '+data.feedbackCount
+  itemReport.append(note)
+ }
+ const peerTotal=data.blocks.reduce((n,b)=>n+(b.type==='Furniture'&&!b.omitPeer?b.peerCount||0:0),0)
+ const learned=data.blocks.reduce((n,b)=>n+(b.type==='Furniture'&&!b.omitPeer?b.learnedCount||0:0),0)
+ if(learned){
+  const note=document.createElement('span');note.textContent=tr('Saved templates')+' +'+learned;itemReport.append(note)
+ }
+ if(peerTotal){
+  const label=document.createElement('span');label.style.alignSelf='center'
+  label.textContent=tr('From matching pieces')+' '+peerTotal;itemReport.append(label)
+ }
+ itemReport.hidden=!parts.size&&!data.feedbackCount
+ const active=selectedBlock?.type==='Furniture'
+ pieceNav.hidden=!active
+ if(active){
+  const group=parts.get(selectedBlock.item||'Other pieces')
+  const i=group.indexOf(selectedBlock)
+  pieceIndex.textContent=(i+1)+' / '+group.length
+  prevPiece.disabled=nextPiece.disabled=group.length===1
+  prevPiece.onclick=()=>visitPiece(group[(i+group.length-1)%group.length])
+  nextPiece.onclick=()=>visitPiece(group[(i+1)%group.length])
+ }
+ blockTools.hidden=!data.blocks.length
+ blockHint.hidden=!data.blocks.length||!!selectedBlock
+ blockEdit.hidden=!selectedBlock
+ if(selectedBlock){
+   blockName.textContent=tr(selectedBlock.item||selectedBlock.original)+' #'+(data.blocks.indexOf(selectedBlock)+1)
+   peerRow.hidden=!selectedBlock.peerCount||selectedBlock.type==='Lines'
+   peerN.textContent=selectedBlock.peerCount||0
+   keepPeer.checked=!selectedBlock.omitPeer
+   keepRow.hidden=!(selectedBlock.repairs-(selectedBlock.peerCount||0))||selectedBlock.type==='Lines'
+   keepLines.checked=!selectedBlock.omitRepairs
+   repairN.textContent=(selectedBlock.repairs||0)-(selectedBlock.peerCount||0)
+   itemChoice.hidden=selectedBlock.type!=='Furniture'
+   itemChoice.value=selectedBlock.item||''
+   classChoice.value=selectedBlock.type
+   traced.checked=selectedBlock.traced||false
+   traced.disabled=!selectedBlock.ids.length||selectedBlock.type=='Lines'||selectedBlock.original=='Furniture'
+ }
+ dim()
+}
+let previousView=null
+function visitPiece(b){
+ if(!data||!b)return
+ if(points)calibrating(false)
+ if(!previousView)previousView={x,y,z,isolate,layer}
+ isolate='Furniture'
+ editBlock(b)
+ const [l,t,r,bot]=b.box
+ const W=view.clientWidth,H=view.clientHeight
+ const base=.96*Math.min(W/data.w,H/data.h)
+ if(base>0){
+  z=Math.max(1,Math.min(35,.65*Math.min(W/Math.max(1,r-l),H/Math.max(1,bot-t))/base))
+  x=(data.w-l-r)*.5*base*z;y=(data.h-t-bot)*.5*base*z
+ }
+ showLayer(cad)
+ if(matchMedia('(max-width:900px)').matches)stage.scrollIntoView({block:'center'})
+}
+comparePiece.onclick=()=>showLayer(layer==='overlay'?cad:overlay)
+function editBlock(b){
+ selectedBlock=b
+ if(b){focus=-1;dimFocus=-1}
+ syncBlocks()
+}
+function modifyBlock(event){
+ let b=selectedBlock;if(!b)return
+ const prior=b.item,previousType=b.type
+ b.type=classChoice.value;b.traced=traced.checked;b.item=itemChoice.value
+ if(event==='reset'&&b.type==='Furniture'){
+  rememberDecision(b,{kind:b.item||'',peer:true,heal:true})
+ }else if(b.type==='Lines'&&previousType!=='Lines')rememberDecision(b,{kind:'Lines'})
+ else if(b.type==='Furniture'&&(prior!==b.item||previousType!==b.type))rememberDecision(b,{kind:b.item})
+ if(isolate&&b.type!=isolate)isolate=''
+ changed=true;ocrEdits.hidden=false
+ syncBlocks()
+}
+keepPeer.onchange=()=>{
+ selectedBlock.omitPeer=!keepPeer.checked
+ rememberDecision(selectedBlock,{peer:keepPeer.checked})
+ changed=true;ocrEdits.hidden=false;syncBlocks()
+}
+keepLines.onchange=()=>{
+ selectedBlock.omitRepairs=!keepLines.checked
+ rememberDecision(selectedBlock,{heal:keepLines.checked})
+ changed=true;ocrEdits.hidden=false;syncBlocks()
+}
+itemChoice.onchange=classChoice.onchange=traced.onchange=modifyBlock
+blockDone.onclick=()=>{
+ const old=previousView;previousView=null
+ if(old){x=old.x;y=old.y;z=old.z;isolate=old.isolate;showLayer($(old.layer))}
+ editBlock(null)
+}
+revertBlock.onclick=()=>{selectedBlock.omitPeer=false;selectedBlock.omitRepairs=false;itemChoice.value=selectedBlock.initialItem||"";classChoice.value=selectedBlock.original;traced.checked=false;modifyBlock('reset')}
+for(const btn of blockTools.querySelectorAll('[data-cat]')){
+ btn.onclick=()=>{
+  if(!data)return
+  if(previousView){previousView=null;reset()}
+  isolate=btn.dataset.cat==isolate?'':btn.dataset.cat
+  editBlock(null);showLayer(cad)
+ }
+}
+function blockStrokes(b){
+ if(b.traced||b.type==='Lines')return b.ids.map(i=>data.paths[i])
+ if(!b.repairs||(!b.omitRepairs&&!b.omitPeer))return b.lines
+ const split=b.lines.length-(b.peerCount||0)
+ return b.lines.slice(0,b.lines.length-b.repairs).concat(b.omitRepairs?[]:b.lines.slice(-b.repairs,split),b.omitPeer?[]:b.lines.slice(split))
+}
+function blockArcs(b){return b.traced||b.type=='Lines'?[]:b.arcs}
+function exportBlocks(){return data.blocks.filter(b=>blockTypes[b.type]).map(b=>({...b,lines:blockStrokes(b),arcs:blockArcs(b)}))}
+function selectNear(e){
+ if(!data||points||(layer=='original'||layer=='cleaned')||!originPointer||Math.hypot(e.clientX-originPointer[0],e.clientY-originPointer[1])>5)return
+ let [u,v]=position(e),best=null,dist=8/paintScale
+ for(const b of data.blocks){
+  if(isolate&&b.type!=isolate)continue
+  let [l,t,r,q]=b.box
+  if(u<l-dist||u>r+dist||v<t-dist||v>q+dist)continue
+  for(const path of blockStrokes(b)){
+   for(let i=1;i<path.length;i++){
+    let [a,d]=path[i-1],[m,n]=path[i]
+    let du=m-a,dv=n-d,t0=Math.min(1,Math.max(0,((u-a)*du+(v-d)*dv)/(du*du+dv*dv||1)))
+    let s=Math.hypot(a+t0*du-u,d+t0*dv-v)
+    if(s<dist){dist=s;best=b}
+   }
+  }
+  for(const [cx,cy,radius,start,end] of blockArcs(b)){
+   const theta=(Math.atan2(cy-v,u-cx)-start+Math.PI*4)%(Math.PI*2)
+   let delta=Math.abs(Math.hypot(u-cx,v-cy)-radius)
+   if(theta<=end-start&&delta<dist){best=b;dist=delta}
+  }
+ }
+ if(!best&&previousView){blockDone.click();return}
+ editBlock(best)
+}
+view.addEventListener('click',selectNear)
+document.addEventListener('keydown',e=>{
+ if(!data||e.key!='Escape'||document.querySelector('dialog[open]'))return
+ if(points){calibrating(false);return}
+ if(previousView){blockDone.click();return}
+ isolate='';editBlock(null)
+})
+hatch.onchange=()=>draw()
+function renderBlocks(k,line){
+ if(hatch.checked&&(!isolate||isolate==='Walls')){
+  for(const b of data.blocks){
+   if(b.type!=='Walls'||b.traced)continue
+   ctx.beginPath()
+   for(const ring of b.faces||b.lines){
+    if(ring.length<4||ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])continue
+    ctx.moveTo(...ring[0]);for(const pt of ring.slice(1))ctx.lineTo(...pt)
+    ctx.closePath()
+   }
+   ctx.fillStyle=layer==='overlay'?'#8ebde572':'#91a7c1'
+   ctx.fill('evenodd')
+  }
+ }
+ for(const b of data.blocks){
+  if(isolate&&b.type!=isolate)continue
+  if(!blockTypes[b.type]&&b!=selectedBlock)continue
+  const highlight=selectedBlock===b
+  let color=highlight?'#ffde6c':(pen[b.color]||blockTypes[b.type])
+  let weight=highlight?2.75:b.type=='Furniture'?1.15:1.4
+  blockStrokes(b).forEach((p,j)=>{
+   const c=(!b.fine||b.type=='Lines')&&(b.original=='Furniture'||b.traced||b.type=='Lines')&&data.curves[b.ids[j]]
+   if(c)curveShape(c,k,color);else line(p,color,weight)
+  })
+  for(const [cx,cy,radius,start,end] of blockArcs(b)){
+   ctx.beginPath();ctx.arc(cx,cy,radius,-end,-start)
+   ctx.lineWidth=weight/k;ctx.strokeStyle=color;ctx.stroke()
+  }
+  if(highlight){
+   let [l,t,r,bottom]=b.box
+   ctx.save();ctx.setLineDash([4/k,4/k]);ctx.lineWidth=1/k;ctx.strokeStyle=color
+   ctx.strokeRect(l-6/k,t-6/k,r-l+12/k,bottom-t+12/k);ctx.restore()
+  }
+ }
+}
+
+
+const total=()=>data.paths.length-muted.size+blockCount+data.dashes.length+data.axes.length+data.circles.length+data.dims.length+data.texts.filter(t=>t[5].trim()).length
+function showLayer(b){layer=b.id;for(let a of [original,cleaned,cad,overlay])a.classList.toggle('active',a===b);draw()}
+for(let b of [original,cleaned,cad,overlay])b.onclick=()=>showLayer(b)
+function plot(k){
+ paintScale=k
+ function line(pts,color,width=1){
+  ctx.strokeStyle=color;ctx.lineWidth=width/k;ctx.beginPath()
+  for(let i=0;i<pts.length;i++)ctx.lineTo(...pts[i])
+  ctx.stroke()
+ }
+ if(layer=='cleaned'&&proofImage.naturalWidth){
+  ctx.drawImage(proofImage,0,0,data.w,data.h)
+  return
+ }
+ if(layer!='cad'&&photo.naturalWidth){
+  ctx.save()
+  if(layer=='overlay'){ctx.filter='invert(1)';ctx.globalAlpha=.74}
+  ctx.drawImage(photo,0,0,data.w,data.h);ctx.restore()
+ }
+ if(layer!='original'){
+  const thin=layer=='overlay'?'#fc6c86':'#c1d3ea'
+  ctx.lineJoin='round'
+  if(!isolate){
+  for(let i=0;i<data.paths.length;i++)if(!muted.has(i)){
+   const col=data.shades[i]?pen[data.shades[i]]:(layer=='cad'&&data._straight.has(i)?'#f1f6ff':thin)
+   if(data.curves[i])curveShape(data.curves[i],k,col)
+   else line(data.paths[i],col,layer=='overlay'?1.1:1)
+  }
+  data.dashes.forEach(([,a,b,u,v,period],i)=>{
+   ctx.save();ctx.setLineDash([period*2,period]);line([[a,b],[u,v]],pen[data.dashcolors[i]],1.25);ctx.restore()
+  })
+  for(const a of data.axes)line(a,'#64acff',.85)
+  for(const [a,b,r] of data.circles){ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.strokeStyle=colors.Grid;ctx.lineWidth=1.15/k;ctx.stroke()}
+  for(const [a,b,u,v,size] of data.dims){
+    let len=Math.hypot(u-a,v-b),amount=len*Number($('width').value)/data.w
+    ctx.save();ctx.translate((a+u)/2,(b+v)/2);if(a==u)ctx.rotate(-Math.PI/2)
+    line([[-len/2,0],[len/2,0]],'#ff9955',1.1)
+    for(let j of [-1,1])line([[j*len/2-size*.35,size*.35],[j*len/2+size*.35,-size*.35]],'#ff9955',1.3)
+    ctx.textAlign='center';ctx.fillStyle='#ffab73';ctx.font=size*1.38+'px Arial';ctx.fillText(Number(amount.toFixed(unit.value=='4'?0:3)).toString(),0,-size*.3,len*.82);ctx.restore()
+  }
+  data.texts.forEach(([u,v,size,angle,length,text],i)=>{
+   ctx.save();ctx.translate(u,v);ctx.rotate(-angle)
+   ctx.fillStyle=colors[data.sources[i]];ctx.font=(size/.72)+'px Arial'
+   ctx.scale(length/Math.max(.01,ctx.measureText(text).width),1)
+   ctx.fillText(text,0,0);ctx.restore()
+  })
+  }
+  renderBlocks(k,line)
+ }
+ if(dimFocus>=0){
+  let [a,b,u,v]=data.dims[dimFocus];line([[a,b],[u,v]],'#ff4414',3)
+  for(let q of [[a,b],[u,v]]){ctx.beginPath();ctx.arc(...q,7/k,0,Math.PI*2);ctx.stroke()}
+ }
+ if(focus>=0){
+  let [a,b,s,ang,l]=data.texts[focus]
+  ctx.save();ctx.translate(a,b);ctx.rotate(-ang);ctx.strokeStyle='#ff5926';ctx.lineWidth=2/k;ctx.strokeRect(-5/k,-s-5/k,l+10/k,s+10/k);ctx.restore()
+ }
+ if(points){
+  for(const q of points){ctx.beginPath();ctx.arc(...q,5/k,0,Math.PI*2);ctx.fillStyle='#ff5420';ctx.fill();ctx.lineWidth=1.5/k;ctx.strokeStyle='white';ctx.stroke()}
+  line(points,'#ff5420',2)
+ }
+}
+function position(e){return [(e.offsetX-view.clientWidth/2-x)/paintScale+data.w/2,(e.offsetY-view.clientHeight/2-y)/paintScale+data.h/2]}
+function calibrating(yes){
+ if(yes){isolate='';editBlock(null)}
+ points=yes?[]:null;focus=-1;dimFocus=-1;stage.classList.toggle('cal',yes);instruction.hidden=!yes;calibrate.textContent=yes?tr('Cancel calibration'):tr('Calibrate scale')
+ instruction.textContent=tr('Click the first endpoint of a known distance. Scroll to zoom.')
+ if(yes)showLayer(original);else showLayer(cad)
+}
+calibrate.onclick=()=>calibrating(!points)
+view.addEventListener('click',e=>{
+ if(!data||!points||points.length>=2)return
+ let p=position(e)
+ if(p[0]<0||p[0]>data.w||p[1]<0||p[1]>data.h){instruction.textContent=tr('Choose a point inside the source sheet.');return}
+ if(points.length&&Math.hypot(points[0][0]-p[0],points[0][1]-p[1])*paintScale<4)return
+ points.push(p);draw()
+ instruction.textContent=tr('Click the second endpoint.')
+ if(points.length==2){unitPrompt.textContent=tr('Known distance (')+unitName()+')';known.value='';calBox.showModal();known.focus()}
+})
+scaleForm.onsubmit=e=>{
+ e.preventDefault()
+ let [[a,b],[u,v]]=points
+ custom=true;setWidth(Number(known.value)*factor()*data.w/Math.hypot(a-u,b-v));calBox.close()
+}
+cancelScale.onclick=()=>calBox.close()
+calBox.onclose=()=>calibrating(false)
+function mappingText(){
+ if(!data)return ''
+ if(custom)return tr('Custom scale · check a second distance in CAD.')
+ if(data.estimated)return tr('Estimated from ')+data.matches+tr(' matching spans, assuming mm. Verify scale.')
+ return tr('Using sheet size. Calibrate for real-world dimensions.')
+}
+function reviewItems(){
+ items.replaceChildren()
+ const rows=data.texts.map((_,i)=>i).filter(i=>(!filter.value||filter.value==data.sources[i])&&data.texts[i][5].toLowerCase().includes(search.value.toLowerCase()))
+ rows.sort((a,b)=>data.scores[a]-data.scores[b])
+ focusNote.textContent=rows.length+tr(' labels · lowest confidence first')
+ for(const i of rows.slice(0,400)){
+  const t=data.texts[i],source=data.sources[i]
+  let div=document.createElement('div'),label=document.createElement('span'),pic=document.createElement('canvas'),box=document.createElement('input'),btn=document.createElement('button')
+  label.textContent=tr(source)+(source!='PDF'?' '+Math.round(data.scores[i]*100)+'%':'')
+  if(data.scores[i]<.92)label.className='warn'
+  pic.width=220;pic.height=84
+  let c=pic.getContext('2d'),[u,v,size,angle,length,text]=t,ratio=Math.min(192/length,56/size)
+  c.translate(110,42);c.scale(ratio,ratio);c.translate(-length/2,size/2);c.rotate(angle);c.translate(-u,-v)
+  if(photo.naturalWidth)c.drawImage(photo,0,0,data.w,data.h)
+  box.value=text;box.setAttribute('aria-label',tr('Edit ')+source+tr(' label ')+(i+1))
+  box.oninput=()=>{t[5]=box.value;changed=true;ocrEdits.hidden=false;dim();draw()}
+  btn.textContent=tr('Find')
+  btn.onclick=()=>{reviewBox.close();isolate="";editBlock(null);dimFocus=-1;focus=i;z=Math.max(2,Math.min(35,data.w/length*.22));let k=z*Math.min(view.clientWidth/data.w,view.clientHeight/data.h)*.96;x=(data.w/2-u-length*.5*Math.cos(angle)+size*.5*Math.sin(angle))*k;y=(data.h/2-v+length*.5*Math.sin(angle)+size*.5*Math.cos(angle))*k;showLayer(cad)}
+  div.append(label,pic,box,btn,teachButton(i,box));items.append(div)
+ }
+ if(rows.length>400)focusNote.textContent=tr('Showing 400 of ')+rows.length+tr(' labels. Narrow the search to see more.')
+}
+review.onclick=()=>{search.value='';filter.value='';reviewItems();reviewBox.showModal()}
+search.oninput=filter.onchange=reviewItems
+done.onclick=()=>reviewBox.close()
+let dimFocus=-1
+function measurements(){
+ measureList.replaceChildren()
+ function row(...fields){
+  const div=document.createElement('div')
+  for(let f of fields){
+   if(f instanceof HTMLElement){div.append(f);continue}
+   let span=document.createElement('span');span.textContent=f;div.append(span)
+  }
+  measureList.append(div)
+  return div
+ }
+ row(tr('Span'),tr('Source (mm)'),'CAD ('+unitName()+')','','').className='mheaders'
+ let warnings=0
+ data.dims.forEach(([a,b,u,v,sz,val],i)=>{
+  let pixels=Math.hypot(u-a,v-b),length=pixels*mm/data.w
+  const find=document.createElement('button'),apply=document.createElement('button')
+  find.textContent=tr('Find')
+  find.onclick=()=>{
+   measureBox.close();isolate="";editBlock(null);focus=-1;dimFocus=i;z=Math.max(1,Math.min(32,Math.min(data.w,data.h)*.56/pixels))
+   let k=z*Math.min(view.clientWidth/data.w,view.clientHeight/data.h)*.96
+   x=(data.w-a-u)*.5*k;y=(data.h-b-v)*.5*k;showLayer(cad)
+  }
+  apply.textContent=tr('Use scale');apply.disabled=!val
+  apply.onclick=()=>{
+   custom=true;setWidth(val*data.w/pixels);measurements()
+  }
+  const item=row(String(i+1),val||tr('Unread'),Number((length/factor()).toFixed(3)).toLocaleString(),find,apply)
+  if(!val||Math.abs(length/val-1)>.01){warnings++;item.className='warn'}
+ })
+ report.textContent=warnings?warnings+tr(' spans unreadable or differing by more than 1%. Verify against the original.'):tr('All reconstructed spans agree within 1%. Verify the units against the original.')
+ report.style.color=warnings?'#ba440b':'#36715b'
+}
+inspect.onclick=()=>{measurements();measureBox.showModal()}
+closeMeasure.onclick=()=>measureBox.close()
+function busyState(on){
+ memoryPanel.hidden=!learnEdits.checked;learnedPieces.disabled=peers.disabled=heal.disabled=!objects.checked||!furnish.checked; furnish.disabled=!objects.checked; hatch.disabled=!objects.checked; corners.disabled=!objects.checked;network.disabled=!objects.checked||!corners.checked
+ if(on){clearMaster();previousView=null;itemReport.hidden=true;muted.clear();blockCount=0;isolate="";selectedBlock=null;blockTools.hidden=blockEdit.hidden=blockHint.hidden=true}
+ dimFocus=-1;inspect.disabled=on||!data||!data.dims.length;review.disabled=calibrate.disabled=on||!data;loading.hidden=!on
+ clearInterval(progress)
+ if(on){
+  let start=Date.now()
+  function update(){let sec=Math.round((Date.now()-start)/1000);busy.textContent=(sec<2?tr('Reading the sheet'):sec<5?tr('Checking labels and dimensions'):tr('Building CAD geometry'))+' · '+sec+tr(' s')}
+  progress=setInterval(update,500);update()
+  focus=-1;points=null;instruction.hidden=true;calibrate.textContent=tr('Calibrate scale');stage.classList.remove('cal')
+  joinReport.hidden=true;entityDetails.textContent='';changed=false;ocrEdits.hidden=true;mapping.textContent=''
+  for(const node of [gridN,dimN,linesN,textN])node.textContent='–'
+ }else if(data){
+  syncBlocks();gridN.textContent=data.axes.length;dimN.textContent=data.dims.length
+  review.disabled=!data.texts.length
+  linesN.title=data.fixed+tr(' paths adjusted · ')+data.angle+tr('° deskew')
+ }
+}
+
+
+function draw(){
+ const w=view.clientWidth,h=view.clientHeight,r=devicePixelRatio
+ view.width=w*r;view.height=h*r;ctx.scale(r,r)
+ ctx.translate(w/2+x,h/2+y)
+ for(let i=0;i<2;i++){
+ let step=(i?100:20)*Math.pow(2,Math.log2(z)%1)
+ ctx.strokeStyle=i?'#233145':'#1a2739';ctx.lineWidth=.8;ctx.beginPath()
+ for(let j=Math.floor((-w/2-x)/step)*step;j<=w/2-x;j+=step){ctx.moveTo(j,-h/2-y);ctx.lineTo(j,h/2-y)}
+ for(let j=Math.floor((-h/2-y)/step)*step;j<=h/2-y;j+=step){ctx.moveTo(-w/2-x,j);ctx.lineTo(w/2-x,j)}
+ ctx.stroke()}
+ if(!data)return
+ let k=z*Math.min(w/data.w,h/data.h)*.96
+ ctx.scale(k,k);ctx.translate(-data.w/2,-data.h/2)
+ plot(k)
+ zoom.textContent=Math.round(z*100)+'%'
+}
+new ResizeObserver(draw).observe(view)
+function reset(){focus=-1;dimFocus=-1;z=1;x=y=0;draw()}
+function scale(f,a=0,b=0){let n=Math.max(.2,Math.min(35,z*f));x=a+(x-a)*n/z;y=b+(y-b)*n/z;z=n;draw()}
+plus.onclick=()=>scale(1.25);minus.onclick=()=>scale(.8);fit.onclick=reset
+view.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?1.15:1/1.15,e.offsetX-view.clientWidth/2,e.offsetY-view.clientHeight/2)}
+
+
+
+help.onclick=()=>guide.showModal()
+function dim(){
+ if(!data)return
+ info.textContent=total().toLocaleString()+tr(' entities · ')+(Number($('width').value)*data.h/data.w).toLocaleString(undefined,{maximumFractionDigits:3})+' '+unitName()+tr(' high')
+ detailSummary();textN.textContent=data.texts.filter(t=>t[5].trim()).length
+ mapping.textContent=mappingText()
+ draw()
+}
+function setWidth(v){$('width').value=Number((v/factor()).toPrecision(8));mm=v;dim()}
+unit.onchange=()=>setWidth(mm);$('width').oninput=()=>{custom=true;mm=+$('width').value*factor();dim()}
+async function trace(fresh=false){
+ let previous=layer;threshold.disabled=autoThreshold.checked;let id=++seq;data=null;busyState(true);draw();save.disabled=true;msg.textContent='';kind.textContent=tr('Processing…');info.textContent=''
+ try{
+ if(!src||src.size>41943040)throw Error(tr('Select a nonempty file up to 40 MB.'))
+ await pendingFeedback
+ if(seq!==id)return
+ let res=await fetch('./trace?'+new URLSearchParams({...settingsQuery(),page:page.value||1}),{method:'POST',body:src})
+ if(!res.ok)throw Error(await res.text())
+ let o=await res.json();if(seq!==id)return
+ data=o;data.dashes??=[];data.shades??=[];data.curves??={};data.examples??={};data.blocks=o.blocks||[];for(const b of data.blocks){b.original=b.type;b.initialItem=b.item};data._straight=new Set(o.straight)
+ cleaned.hidden=!o.proof
+ if(o.proof){proofImage=new Image();proofImage.onload=draw;proofImage.src='data:image/png;base64,'+o.proof;delete data.proof}
+ val.value=o.threshold||threshold.value
+ photo=new Image();photo.onload=draw;photo.src='data:image/jpeg;base64,'+o.preview;delete data.preview
+ kind.textContent=kindLabel(o);pages.hidden=o.count<2
+ if(page.options.length!==o.count){page.replaceChildren();for(let i=1;i<=o.count;i++)page.add(new Option(i+tr(' of ')+o.count,i))}
+ qualityRow.hidden=th.hidden=rasterOpts.hidden=o.kind=='Vector PDF';if(fresh)custom=false;if(!custom)setWidth(o.estimated||o.mm);else dim();showLayer(!fresh&&previous=='cleaned'&&!cleaned.hidden?cleaned:cad);busyState(false)
+ reset();save.disabled=!total();if(save.disabled)msg.textContent=tr('No linework found. Try another page, trace mode or threshold.')
+ }catch(e){if(seq===id){busyState(false);msg.textContent=tr(e.message);kind.textContent=tr('No preview');th.hidden=mode.value=='vector'}}
+}
+async function load(f){
+ let id=++seq;save.disabled=true
+ let selected=f||await (await fetch('./sample.pdf')).blob();if(seq!==id)return
+ if(!f){queue=[];batchArea.hidden=true}
+ src=selected;isSample=!f;badge.hidden=!!f;filename.textContent=f?f.name:tr('Drop files or browse');hint.textContent=f?(queue.length>1?queue.length+tr(' files · previewing the first'):tr('Click to replace file')):tr('PDF, PNG, JPG, TIFF or WebP · 40 MB each')
+ mode.value='auto';page.replaceChildren();pages.hidden=true;threshold.value=val.value=170;trace(true)
+}
+drop.onclick=()=>file.click();file.onchange=()=>{if(file.files.length)selectFiles(file.files);file.value=''}
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)selectFiles(e.dataTransfer.files)}
+sample.onclick=()=>load();for(let b of [learnEdits,learnedPieces,peers,heal,furnish,network,corners,autoThreshold,objects,straight,grid,dimensions,ocr,native,merge,deskew,sharpen,thicken,speckle,color,snap,gap,font])b.onchange=()=>trace();quality.onchange=mode.onchange=threshold.onchange=()=>trace();threshold.oninput=()=>val.value=threshold.value;page.onchange=()=>trace(true)
+for(let b of [dwg,dxf])b.onclick=()=>{fmt=b.id;dwg.classList.toggle('active',b===dwg);dxf.classList.toggle('active',b===dxf);saveText.textContent=tr('Download ')+fmt.toUpperCase()}
+save.onclick=async()=>{
+ let id=seq,ext=fmt,name=(src.name||'Sample.pdf').replace(/\.[^.]+$/,'')+(data.count>1?'-p'+page.value:'')
+ if(!(+ $('width').value>0)){msg.textContent=tr('Enter a positive width.');return}
+ save.disabled=true;msg.textContent=tr('Writing and checking drawing…')
+ try{
+ let res=await fetch('./'+ext,{method:'POST',body:JSON.stringify({...data,hatch:hatch.checked,examples:undefined,blocks:exportBlocks(),_straight:undefined,width:$('width').value,unit:unit.value})})
+ if(!res.ok)throw Error(await res.text())
+ let a=document.createElement('a');a.href=URL.createObjectURL(await res.blob());a.download=name+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);if(seq===id)msg.textContent=''
+ }catch(e){if(seq===id)msg.textContent=tr(e.message)}finally{if(seq===id)save.disabled=false}
+}
+
+</script></html>
