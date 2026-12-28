@@ -32,7 +32,8 @@ def trace(gray,threshold,outline):
             q=i+a,j+b
             if q in points and not(a*b and ((i+a,j) in points or (i,j+b) in points)): yield q
     graph={p:list(neighbors(p)) for p in points}
-    for start in sorted(graph,key=lambda p:len(graph[p])==2):
+    junctions={point for point,edges in graph.items() if len(edges)!=2}
+    for start in sorted(graph,key=lambda p:(p not in junctions,p[1],p[0])):
         while graph[start]:
             path=[start]
             p=start
@@ -40,9 +41,9 @@ def trace(gray,threshold,outline):
                 q=graph[p].pop()
                 graph[q].remove(p)
                 path.append(q)
-                if len(graph[q])!=1 or q==start: break
+                if q in junctions or len(graph[q])!=1 or q==start: break
                 p=q
-            if len(path)>=3 or (len(path)==2 and len(list(neighbors(start)))>1 and len(list(neighbors(q)))>1):
+            if len(path)>=2:
                 yield (cv.approxPolyDP(np.int32(path),0.87,False).reshape(-1,2)-1).tolist()
 
 def vectors(page):
@@ -199,7 +200,7 @@ def convert(data,opt):
             if opt.get('feedback','1')=='1':
                 learned,extra['feedbackCount']=feedback.apply(extra['blocks'])
             if not is_vector and mode!='outline' and opt.get('heal','1')=='1':
-                furniture_detail.repair(extra['blocks'],source,texts,mask,objects)
+                furniture_detail.repair(extra['blocks'],source,texts,mask,objects,trace)
             if mode!='outline':
                 use=opt.get('peers','1')=='1'
                 saved=library_furniture.models() if opt.get('learnedPieces','1')=='1' else {}

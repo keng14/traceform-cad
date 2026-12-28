@@ -413,6 +413,31 @@ def cleanup(paths,w,h,raster=True,gap=.06):
                 free[(dim,point[1-dim],cell,sign)]=i
     return out,straight,fixed
 
+def recover_faint_lines(gray,threshold):
+    """Recover coherent light strokes using contrast against the local paper."""
+    # Measure ink against nearby paper. Require support along a stroke
+    # so low-contrast lettering and furniture survive without lifting flat shadows.
+    background=cv.morphologyEx(gray,cv.MORPH_CLOSE,np.ones((9,9),np.uint8))
+    contrast=cv.subtract(background,gray)
+    candidates=np.uint8((contrast>=12)&(gray>=threshold)&(background>=180))
+    support=np.zeros_like(candidates)
+    for kernel in (np.ones((1,11),np.uint8),np.ones((11,1),np.uint8),
+                   np.eye(11,dtype=np.uint8),np.fliplr(np.eye(11,dtype=np.uint8)).copy()):
+        hits=cv.filter2D(candidates,-1,kernel,borderType=cv.BORDER_CONSTANT)
+        support[hits>=9]=1
+    strong=np.uint8((contrast>=28)&(candidates!=0))
+    support|=np.uint8(cv.boxFilter(strong,-1,(5,5),normalize=False)>=8)
+    keep=(cv.dilate(support,np.ones((3,3),np.uint8))>0)&(candidates!=0)
+    # Follow very pale counter edges when neighbouring pixels support a
+    # long horizontal or vertical run. Only promote source ink, never white gaps.
+    weak=np.uint8((contrast>=8)&(gray>=threshold)&(background>=190))
+    for shape in ((1,61),(61,1)):
+        hits=cv.boxFilter(weak,-1,shape,normalize=False,borderType=cv.BORDER_CONSTANT)
+        keep|=(hits>=54)&(weak!=0)
+    cleaned=gray.copy()
+    cleaned[keep]=min(threshold-1,126)
+    return cleaned
+
 def process(gray,threshold,texts,opt,vector):
     angle=0
     inverted=False
@@ -438,6 +463,8 @@ def process(gray,threshold,texts,opt,vector):
     if not vector and opt.get('autoThreshold')=='1':
         v,_=cv.threshold(gray,0,255,cv.THRESH_BINARY+cv.THRESH_OTSU)
         threshold=max(45,min(239,int(v)+1))
+    if not vector and opt.get('faint','1')=='1':
+        gray=recover_faint_lines(gray,threshold)
     original=gray.copy()
     axes=[];circles=[];badges=[];dims=[];scores=[];labels=[]
     ocr=opt.get('ocr','1')=='1'
@@ -483,4 +510,6 @@ def retain_vectors(paths,removed):
         else:pts=a
         return sum(1 for x,y in pts if 0<=round(x)<w and 0<=round(y)<h and mask[round(y),round(x)])<len(pts)*.66
     return [a for a in paths if keep(a)]
+
+
 

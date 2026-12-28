@@ -20,12 +20,12 @@ def classify(gray,texts,objects,mask,estimated):
         opened=cv.morphologyEx(im,cv.MORPH_OPEN,np.ones((1,max(5,round(.46*d))),np.uint8))
         for c in cv.findContours(opened,cv.RETR_EXTERNAL,cv.CHAIN_APPROX_SIMPLE)[0]:
             x,y,l,t=cv.boundingRect(c)
-            if t<max(4,.065*d) and l<4*d:yield x,x+l,y+t//2
+            if t<max(4,.12*d) and l<4*d:yield x,x+l,y+t//2
     axes=[list(edges(im)) for im in (ink,ink.T)]
     features=[]
     for c in cv.findContours(ink,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE)[0]:
         x,y,a,b=cv.boundingRect(c)
-        if min(a,b)<.25*d or max(a,b)>3.7*d:continue
+        if min(a,b)<.14*d or max(a,b)>3.7*d:continue
         fill=cv.contourArea(c)/(a*b)
         if fill>.48:features.append((x,y,x+a,y+b,fill))
     if len(features)>6000:return
@@ -53,6 +53,79 @@ def classify(gray,texts,objects,mask,estimated):
         objects.append(dict(type='Furniture',item=kind,lines=[],arcs=[],ids=[]))
         view[ok]=len(objects)
         used.append((x,y,r,b))
+    # Unlabelled rooms: look for repeated cushions or two small pillows
+    # aligned at a short end of a larger footprint.
+    if len(features)<900:
+        for x,y,r,b,f in sorted(features,key=lambda box:-(box[2]-box[0])*(box[3]-box[1])):
+            long,short=sorted((r-x,b-y),reverse=True)
+            vertical=b-y>r-x
+            if not (1.38*d<long<3.35*d and .58*d<short<2.45*d and f>.61):continue
+            children=[]
+            for X,Y,R,B,F in features:
+                if X<x-pad or Y<y-pad or R>r+pad or B>b+pad or F<.62:continue
+                if min(R-X,B-Y)<.27*d or max(R-X,B-Y)>1.14*d:continue
+                children.append((Y-y,X-x,B-y,R-x) if vertical else (X-x,Y-y,R-x,B-y))
+            for A,T,C,E in children:
+                for L,U,R,V in children:
+                    if abs(T-U)+abs(E-V)<.25*d and abs(C-L)<.18*d and C-A>.23*long and R-L>.23*long and E-T>.39*short and f>.88 and short<1.23*d:
+                        claim('Sofa',(x,y,r,b))
+                    if short>1.28*d and abs(A-L)+abs(C-R)<.3*d and abs(E-U)<.23*d and min(A,long-C)<.19*d and min(E-T,V-U)>.29*short and C-A<.4*long:
+                        claim('Bed',(x,y,r,b))
+            # A curved blanket may break the pillow contours. Require a
+            # mattress panel plus two head-end rails supported by actual ink.
+            if short>1.3*d and long>1.9*d and long<1.65*short:
+                for X,Y,R,B,F in features:
+                    if vertical:X,Y,R,B=Y,X,B,R
+                    left,top=(y,x) if vertical else (x,y)
+                    if not (.52*long<R-X<.8*long and .8*short<B-Y<=short and F>.8):continue
+                    if abs(Y-top)>.15*short or min(abs(X-left),abs(R-left-long))>.12*long:continue
+                    end=left+long if X-left<.12*long else left
+                    bands=[v for l,u,v in axes[int(vertical)] if abs(max(l,u)-end)<.14*d and .38*d<u-l<.82*d and top<=v<=top+short]
+                    if bands and max(bands)-min(bands)>.52*short:claim('Bed',(x,y,r,b))
+
+        # Separate a tank and bowl from the adjacent basin, even without WC text.
+        for x,y,r,b,f in features:
+            if not (.32*d<r-x<.65*d and .43*d<b-y<.79*d and .56<f<.9):continue
+            tanks=[(X,Y,R,B) for X,Y,R,B,F in features if abs(X-x)+abs(R-r)<.19*d and abs(B-y)<.15*d and .14*d<B-Y<.34*d and F>.68]
+            if not tanks:continue
+            top=min(t[1] for t in tanks)
+            claim('Toilet',(x,top,r,b))
+            for X,Y,R,B,F in features:
+                if not (.46*d<R-X<.94*d and .31*d<B-Y<.67*d and .54<F<.89):continue
+                if min(abs(R-x),abs(X-r))<.52*d and abs(Y-top)<.25*d:
+                    claim('Basin',(X,Y,R,B))
+
+        # Dining sets: matching short parallel backrests across the tabletop.
+        for orientation,rails in enumerate(axes):
+            if len(rails)>500:continue
+            def orient(l,t,r,b):
+                return (t,l,b,r) if orientation else (l,t,r,b)
+            backs=[(l,r,y) for l,r,y in rails if .48*d<r-l<.76*d]
+            if len(backs)>140:continue
+            for l,r,y in backs:
+                matches=[(u,v) for u,v,z in backs if abs(z-y)<.07*d and .04*d<u-r<.28*d]
+                for u,v in matches:
+                    opposite=[z for a,c,z in backs if 1.18*d<z-y<1.95*d and abs(a-l)+abs(c-r)<.18*d and any(abs(j-u)+abs(k-v)<.18*d and abs(m-z)<.08*d for j,k,m in backs)]
+                    if not opposite:continue
+                    z=max(opposite)
+                    borders=[m for a,c,m in rails if abs(a-l)+abs(c-v)<.28*d and y+.17*d<m<z-.17*d]
+                    if len(borders)<2 or max(borders)-min(borders)<.55*d:continue
+                    t,b=min(borders),max(borders)
+                    if max(t-y,z-b)>.55*d:continue
+                    # Match the seat depth on both sides only if a full rail is visible there.
+                    expected=z-(t-y)
+                    nearby=[m for a,c,m in rails if abs(m-expected)<.09*d and a<=l+.1*d and c>=v-.1*d]
+                    if nearby:b=max(b,max(nearby))
+                    claim('Table',orient(l,t,v,b))
+                    for a,c in ((l,r),(u,v)):
+                        claim('Chair',orient(a,y,c,t-pad))
+                        claim('Chair',orient(a,b+pad,c,z))
+                    for a,c in ((l-.42*d,l-pad),(v+pad,v+.42*d)):
+                        X,Y,R,B=map(round,orient(a,t+.05*d,c,b-.05*d))
+                        patch=ink[max(0,Y):B,max(0,X):R]
+                        if patch.size and .12<patch.mean()<.67 and patch.any(0).mean()>.6 and patch.any(1).mean()>.6:
+                            claim('Chair',(X,Y,R,B))
+
     # Find tabletops inside connected groups. Inspect the four strips outside
     # the top, separating seats by whitespace along each edge.
     for obj in list(objects):
@@ -154,3 +227,5 @@ def restore(paths,objects,mask,attach,gray):
             borders=(region[:3].min(0),region[-3:].min(0),region[:,:3].min(1),region[:,-3:].min(1))
             if all((edge<210).mean()>.92 for edge in borders) and all(min(u-l,r-u,v-t,bottom-v)<4 for u,v in detail[0]):
                 b['lines']=[[[l,t],[r,t],[r,bottom],[l,bottom],[l,t]]]
+
+

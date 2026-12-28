@@ -4,7 +4,7 @@ import math
 import cv2 as cv
 import numpy as np
 
-def repair(blocks,source,texts,mask,objects):
+def repair(blocks,source,texts,mask,objects,trace=None):
     ids={id(o):i for i,o in enumerate(objects,1)}
     zones=[]
     for x,y,h,a,l,_ in texts:
@@ -22,7 +22,10 @@ def repair(blocks,source,texts,mask,objects):
         for u,v,m,n in zones:
             if u<right and m>left and v<bot and n>top:
                 cv.rectangle(ocr,(round(u-left),round(v-top)),(round(m-left),round(n-top)),1,-1)
-        extra=segments(block['lines'],region,owned,ocr,left,top)
+        extra=[]
+        if trace and block.get('item'):
+            extra=internal_strokes(block['lines'],region,owned,ocr,left,top,trace)
+        extra.extend(segments(block['lines']+extra,region,owned,ocr,left,top))
         if extra:
             block['repairs']=len(extra)
             block['lines'].extend(extra)
@@ -68,7 +71,8 @@ def segments(paths,img,owned,ocr,left=0,top=0):
         for line in (path,path[::-1]):
             if degree[tuple(line[0])]!=1:continue
             p=np.array(line[0])-origin
-            if min(p)<0 or p[0]>=w or p[1]>=h:continue
+            px,py=np.rint(p).astype(int)
+            if not (0<=px<w and 0<=py<h):continue
             for pt in line[1:]:
                 vec=p-(np.array(pt)-origin)
                 length=np.linalg.norm(vec)
@@ -132,5 +136,52 @@ def segments(paths,img,owned,ocr,left=0,top=0):
                 if len(ends)==2 and abs(ends[0][int(not vertical)]-ends[1][int(not vertical)])<=tol:
                     accept(*ends)
     return extra
+
+
+
+
+def internal_strokes(paths,gray,owned,ocr,left,top,trace):
+    # Trace narrow intensity minima inside the original footprint. A dark
+    # texture can contain several rails merged by the page-wide threshold.
+    origin=np.array([left,top])
+    drawn=np.zeros_like(gray)
+    for path in paths:
+        cv.polylines(drawn,[np.rint(np.asarray(path)-origin).astype(np.int32)],False,1,1)
+    ink=gray.astype(np.int16)
+    ridges=np.zeros_like(owned)
+    for radius in (2,4):
+        padded=cv.copyMakeBorder(ink,radius,radius,radius,radius,cv.BORDER_REPLICATE)
+        h,w=gray.shape
+        def offset(dx,dy):
+            return padded[radius+dy:radius+dy+h,radius+dx:radius+dx+w]
+        for dx,dy in ((1,0),(0,1),(1,1),(1,-1)):
+            side=np.minimum(offset(dx*radius,dy*radius),offset(-dx*radius,-dy*radius))
+            ridges|=(side-ink>=12)&(ink<=offset(dx,dy))&(ink<offset(-dx,-dy))
+    ridges&=owned&(ocr==0)
+    if not ridges.any():return []
+    padded=np.pad(ridges.astype(np.uint8),2)
+    closed=cv.morphologyEx(padded,cv.MORPH_CLOSE,np.ones((2,2),np.uint8))
+    ridges=closed[3:3+h,3:3+w].astype(bool)
+    ridges&=owned&(ocr==0)
+    near=cv.dilate(drawn,np.ones((3,3),np.uint8))
+    # Allow the new line to meet an existing one at either end.
+    recovered=[]
+    for line in trace(np.uint8(~ridges)*255,128,False):
+        length=cv.arcLength(np.float32(line),False)
+        if length<max(4,min(h,w)*.035):continue
+        pixels=np.array(line,dtype=int)
+        if near[pixels[:,1],pixels[:,0]].all() and length<7:continue
+        points=[]
+        for a,b in zip(pixels,pixels[1:]):
+            points.extend(np.rint(np.linspace(a,b,max(abs(b-a)),endpoint=False)).astype(int))
+        points.append(pixels[-1])
+        pts=np.asarray(points)
+        missing=near[pts[:,1],pts[:,0]]==0
+        for i,j in np.flatnonzero(np.diff(np.r_[False,missing,False].astype(int))).reshape(-1,2):
+            if j-i<3:continue
+            part=pts[max(0,i-2):j+2]
+            curve=cv.approxPolyDP(np.int32(part),.65,False).reshape(-1,2)
+            if len(curve)>1:recovered.append((curve+origin).tolist())
+    return recovered
 
 
