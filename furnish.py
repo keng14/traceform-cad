@@ -229,3 +229,92 @@ def restore(paths,objects,mask,attach,gray):
                 b['lines']=[[[l,t],[r,t],[r,bottom],[l,bottom],[l,t]]]
 
 
+
+def panels(gray,objects,mask,d):
+    """Reserve thin outlines of adjoining furniture before wall fitting."""
+    h,w=gray.shape
+    ink=np.uint8(gray<170)
+    cells=[]
+    for c in cv.findContours(ink,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE)[0]:
+        x,y,a,b=cv.boundingRect(c)
+        if min(a,b)>.21*d and max(a,b)<3.8*d and cv.contourArea(c)>.64*a*b:
+            cells.append((x,y,x+a,y+b))
+    if len(cells)>950:return
+    p=max(2,round(.085*d))
+    def reserve(kind,box,margin=p):
+        x,y,r,b=box
+        x,y,r,b=max(0,x-margin),max(0,y-margin),min(w,r+margin),min(h,b+margin)
+        patch=mask[y:b,x:r]
+        if not patch.size or len(objects)>=11900:return
+        if any(i and objects[i-1].get('item') for i in np.unique(patch[p:-p,p:-p])):return
+        # Keep thick structural ink available for the wall detector.
+        heavy=cv.morphologyEx(np.uint8(gray[y:b,x:r]<112),cv.MORPH_OPEN,np.ones((2*p+1,2*p+1),np.uint8))
+        if heavy.mean()>.18:return
+        objects.append(dict(type='Furniture',item=kind,lines=[],arcs=[],ids=[]))
+        free=heavy==0
+        for i in np.unique(patch):
+            if i and objects[i-1].get('item'):free[patch==i]=False
+        patch[free]=len(objects)
+    for swap in (False,True):
+        def turn(x,y,r,b):return (y,x,b,r) if swap else (x,y,r,b)
+        rows=[turn(*c) for c in cells]
+        for x,y,r,b in rows:
+            a,t=r-x,b-y
+            # Two aligned pillows spanning one short end of a mattress.
+            if 1.2*d<a<2.1*d and a<t<1.55*a:
+                for sign in (-1,1):
+                    pillows=[(l,u,v,z) for l,u,v,z in rows if .3*a<v-l<.54*a and .24*d<z-u<.68*d
+                             and (abs(z-y) if sign<0 else abs(u-b))<.16*d and x-p<=l and v<=r+p]
+                    for l,u,v,z in pillows:
+                        for L,U,V,Z in pillows:
+                            if abs(l-x)+abs(V-r)<.22*d and abs(v-L)<.19*d and abs(u-U)+abs(z-Z)<.18*d:
+                                reserve('Bed',turn(x,min(u,U,y),r,max(z,Z,b)))
+            if 1.6*d<a<3.6*d and .85*d<t<1.65*d:
+                seats=[]
+                for sign in (-1,1):
+                    side=sorted((l,u,v,z) for l,u,v,z in rows if x-p<=l and v<=r+p and .37*d<v-l<.83*d
+                                and .25*d<z-u<.73*d and (abs(z-y) if sign<0 else abs(u-b))<.14*d)
+                    if len(side)>=2 and all(j[0]>=i[2] for i,j in zip(side,side[1:])):seats.extend(side)
+                if len(seats)>=4:
+                    reserve('Table',turn(x,y,r,b))
+                    for l,u,v,z in seats:
+                        reserve('Chair',turn(l,u,v,z))
+            # Three cushion panels beside a continuous back rail.
+            if .56*d<a<.96*d and .55*d<t<1.04*d:
+                stack=sorted((u,z) for l,u,v,z in rows if abs(l-x)+abs(v-r)<.14*d and y<=u<y+2.32*d and .78*t<z-u<1.24*t)
+                if len(stack)!=3 or any(abs(i[1]-j[0])>.17*d for i,j in zip(stack,stack[1:])):continue
+                end=stack[-1][1]
+                plane=ink.T if swap else ink
+                rails=[k for k in range(max(0,x-4*p),min(plane.shape[1],r+4*p)) if (k<x-p or k>r+p) and plane[y:end,k].mean()>.88]
+                if rails:reserve('Sofa',turn(min(x,*rails),max(0,y-2*p),max(r,*rails),end+2*p))
+            # Breakfast bar with a narrow return and a row of stools.
+            if .28*d<a<.62*d and 1.2*d<t<2.2*d:
+                stools=[(l,u,v,z) for l,u,v,z in rows if .2*d<v-l<.5*d and .25*d<z-u<.68*d and abs(v-x)<.15*d and y-d<u and z<=b+p]
+                if len(stools)<3 or max(s[1] for s in stools)-min(s[1] for s in stools)<d:continue
+                plane=ink.T if swap else ink
+                top=min(s[1] for s in stools)
+                edge=[j for j in range(max(0,top-4*p),top) if plane[j,x:r].mean()>.85]
+                if not edge:continue
+                top=max(edge)
+                far=[k for k in range(r+p,min(plane.shape[1],r+round(.75*d))) if plane[top:y,k].mean()>.8]
+                if not far:continue
+                # Follow the return only when both its bottom and side are printed.
+                side=max(far)
+                right=side
+                bottom=b
+                for j in range(y,min(b,plane.shape[0])):
+                    if not .95*d<j-top<2.6*d:continue
+                    span=plane[j,side:min(plane.shape[1],side+round(2*d))]
+                    if span.size<.8*d or span.mean()<.35:continue
+                    for k in range(side+round(.8*d),side+len(span)):
+                        if span[:k-side].mean()>.93 and plane[top+p:j,k].mean()>.88:
+                            if k>right:right,bottom=k,j
+                before=len(objects)
+                reserve('Counter',turn(x,top,right,b))
+                if len(objects)>before and right>side:
+                    view=mask.T if swap else mask
+                    notch=view[bottom+p:b+p,r+p:right+p]
+                    notch[notch==len(objects)]=0
+                    rail=view[top-p:top+p,side+p:right+p]
+                    rail[rail==len(objects)]=0
+                for stool in stools:reserve('Chair',turn(*stool))

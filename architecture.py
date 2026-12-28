@@ -337,7 +337,7 @@ def facade_bands(gray,axis,d):
     return output
 
 
-def detect(gray,paths,estimated,vector,outline=False):
+def detect(gray,paths,estimated,vector,outline=False,reserve=None):
     h,w=gray.shape
     if not paths or min(h,w)<45 or not np.any(gray<160):return [],None
     base=max(w,h)
@@ -394,6 +394,7 @@ def detect(gray,paths,estimated,vector,outline=False):
             if holes<3 or max(b,t)<.86*d or min(b,t)>3.7*d or np.mean(mask[y:y+t,x:x+b]>0)>.12:continue
             idx=block('Furniture',[])
             cv.drawContours(mask,[c],-1,idx,-1)
+    if reserve:reserve(gray,objects,mask,d)
     construction=gray.copy()
     construction[mask>0]=255
     walls,raw,sloping=axes(construction,d,calibrated)

@@ -190,7 +190,7 @@ def convert(data,opt):
             aligned=set(extra['straight'])
             extra['straight']=[j for j,i in enumerate(retained) if i in aligned]
             clean=[clean[i] for i in retained]
-        objects,mask=architecture.detect(gray,clean,extra['estimated'],is_vector,mode=='outline')
+        objects,mask=architecture.detect(gray,clean,extra['estimated'],is_vector,mode=='outline',furnish.panels if detail_paths and not is_vector and mode!='outline' else None)
         if opt.get('furnish','1')=='1':
             furnish.classify(gray,texts,objects,mask,extra['estimated'])
         clean,extra['straight'],extra['blocks']=architecture.attach(clean,objects,mask,extra['straight'])
@@ -278,7 +278,7 @@ def export(obj,fmt):
             records.append('A '+' '.join(num(z) for z in ((x-ox)*k,(oy-y)*k,radius*k,start%(2*math.pi),end%(2*math.pi))))
         if not records:raise ValueError('Empty block')
         allrows.append(color(b.get('color',0))+'B %d %s %s %d'%(categories.index(b['type']),num(ox*k),num(height-oy*k),len(records)))
-        if b['type']=='Furniture' and b.get('item') in ('Table','Chair','Sofa','Bed','Basin','Sink','Toilet'):
+        if b['type']=='Furniture' and b.get('item') in ('Table','Chair','Sofa','Bed','Basin','Counter','Sink','Toilet'):
             allrows[-1]+=' '+b['item'].upper()
         allrows.extend(records)
     for a in obj.get('axes',[]):allrows.append('G '+' '.join(line(a)))

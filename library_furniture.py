@@ -5,7 +5,7 @@ import numpy as np
 import peers
 
 STORE=Path(__file__).with_name('furniture-examples.json')
-KINDS=('Chair','Table','Bed','Sofa','Sink','Toilet','Basin')
+KINDS=('Chair','Table','Bed','Sofa','Counter','Sink','Toilet','Basin')
 def load():
     return json.loads(STORE.read_text('utf8')) if STORE.exists() else []
 
