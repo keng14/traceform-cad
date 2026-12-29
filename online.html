@@ -3817,6 +3817,11 @@ def faint(gray,B,S,n,u,words):
 
 def _emit(c,m,t,x,y,n,out,deep=0):
     if len(c)<.75*n:return
+    if len(c)>1.5*n and deep<4:
+        # A heavy line running on as a light one is two lines.
+        i=np.arange(1,len(t));S=np.cumsum(t);A=S[:-1]/i;B=(S[-1]-S[:-1])/(len(t)-i);g=np.where((i>.5*n)&(len(t)-i>.5*n),np.abs(A-B)*np.sqrt(i*(len(t)-i.astype(float))),0);k=int(np.argmax(g))+1
+        a,b=np.median(t[:k]),np.median(t[k:])
+        if abs(a-b)>max(1.4,.38*max(a,b)):_emit(c[:k],m[:k],t[:k],x,y,.6*n,out,deep+1);_emit(c[k:],m[k:],t[k:],x,y,.6*n,out,deep+1);return
     th=float(np.median(t));use=np.abs(t-th)<=1.2
     if use.sum()<8:return
     p=c[use].astype(float);q=m[use].astype(float)
@@ -3834,35 +3839,75 @@ def _emit(c,m,t,x,y,n,out,deep=0):
 def level(L):
     """Square up a stroke unless it is clearly drawn at a slope."""
     x0,x1,a,b,t=L
-    if abs(b)*(x1-x0)<1.9 or abs(b)<.0035:
+    if abs(b)*(x1-x0)<1.9 or abs(b)<.0035 or abs(b)<.0225 and abs(b)*(x1-x0)<6.5:
         c=a+b*(x0+x1)/2;return [x0,x1,c,0.,t]
     return L
 
 def fuse(S,gap,mask=None):
-    """Join collinear strokes across small breaks and under text (mask)."""
-    S=sorted(S,key=lambda s:(round(s[2]+s[3]*(s[0]+s[1])/2),s[0]));S=[list(s) for s in S];out=[];
-    buckets={}
-    for s in sorted(S,key=lambda s:s[0]):
-        y=s[2]+s[3]*s[0];hit=None
-        for k in range(int(y//3)-1,int(y//3)+2):
+    """Join the pieces of one stroke across small breaks and under text (mask): one line fitted
+    through all of them, so a leaning stroke never turns into a staircase."""
+    out=[];buckets={};at=lambda l,x:l[2]+l[3]*x
+    def fit(P):
+        E=np.array([(x,at(p,x),p[1]-p[0]) for p in P for x in(p[0],p[1])]);x,y,n=E.T
+        mx=(x*n).sum()/n.sum();my=(y*n).sum()/n.sum();v=(n*(x-mx)**2).sum();b=(n*(x-mx)*(y-my)).sum()/v if v else 0.
+        return my-b*mx,b,np.abs(y-my-b*(x-mx)).max()
+    for s in sorted((list(s) for s in S),key=lambda s:s[0]):
+        y=at(s,s[0]);hit=None
+        for k in range(int(y//4)-1,int(y//4)+2):
             for t in buckets.get(k,[]):
                 g=s[0]-t[1]
-                if not -40<g<gap*3+1 and not(mask is not None and 0<g<90):continue
-                if abs(t[2]+t[3]*s[0]-y)>1.5 or abs(t[3]-s[3])>.004 or abs(t[4]-s[4])>max(1.3,.35*t[4]):continue
+                if g>gap*3+1 and not(mask is not None and g<90):continue
+                if abs(at(t,min(s[0],t[1]))-at(s,max(s[0],min(t[1],s[1]))))>2.4 or abs(t[4]-s[4])>max(1.3,.35*t[4]):continue
                 if g>gap:
                     m=mask is not None and mask[int(np.clip(y,0,mask.shape[0]-1)),int(t[1]):int(s[0])]
                     if mask is None or not len(m) or (m>0).mean()<.8:continue
-                if hit is None or t[1]>hit[1]:hit=t
+                if hit is not None and t[1]<=hit[1]:continue
+                a,b,e=fit(t[5]+[s])
+                if e<1.7:hit=t;line=a,b
         if hit is not None:
-            l0,l1=hit[1]-hit[0],s[1]-s[0]
-            if not hit[3] and not s[3]:hit[2]=(hit[2]*l0+s[2]*l1)/(l0+l1)
-            elif s[1]>hit[1]:
-                y0=hit[2]+hit[3]*hit[0];y1=s[2]+s[3]*s[1];hit[3]=(y1-y0)/(s[1]-hit[0]);hit[2]=y0-hit[3]*hit[0]
+            l0,l1=hit[1]-hit[0],s[1]-s[0];hit[5].append(s);hit[2],hit[3]=line
             hit[4]=(hit[4]*l0+s[4]*l1)/(l0+l1);hit[1]=max(hit[1],s[1])
-            k=int((hit[2]+hit[3]*hit[1])//3)
-            if not any(t is hit for t in buckets.setdefault(k,[])):buckets[k].append(hit)
-        else:
-            out.append(s);buckets.setdefault(int((s[2]+s[3]*s[1])//3),[]).append(s)
+        else:hit=[*s[:5],[s]];out.append(hit)
+        for x in(hit[1],max(hit[0],hit[1]-60)):
+            B=buckets.setdefault(int(at(hit,x)//4),[])
+            if not any(t is hit for t in B):B.append(hit)
+    return [t[:5] for t in out]
+
+def align(S,reach):
+    """Level strokes that continue each other share one exact coordinate."""
+    F=sorted((l for l in S if not l[3]),key=lambda l:l[2]);n=len(F);par=list(range(n))
+    def root(i):
+        while par[i]!=i:i=par[i]
+        return i
+    for i in range(n):
+        for j in range(i+1,n):
+            if F[j][2]-F[i][2]>1.6:break
+            if max(F[i][0],F[j][0])-min(F[i][1],F[j][1])<reach:
+                a,b=root(i),root(j);g=[F[k][2] for k in range(max(0,i-60),min(n,j+60)) if root(k) in(a,b)]
+                if a!=b and max(g)-min(g)<2.2:par[b]=a
+    G={}
+    for i in range(n):G.setdefault(root(i),[]).append(F[i])
+    for g in G.values():
+        c=sum(l[2]*(l[1]-l[0]) for l in g)/sum(l[1]-l[0] for l in g)
+        for l in g:l[2]=c
+    return S
+
+def rings(gray,B,u):
+    """Small printed circles (lamps, extinguishers, detectors), also when lines cross them."""
+    C=cv.HoughCircles(cv.GaussianBlur(gray,(0,0),1),cv.HOUGH_GRADIENT,1,.5*u,param1=160,param2=13,minRadius=int(.45*u),maxRadius=int(2.4*u))
+    if C is None:return []
+    a=np.linspace(0,math.tau,72,endpoint=False);ca,sa=np.cos(a),np.sin(a);D=np.minimum(cv.distanceTransform(1-B,cv.DIST_L2,3),3);h,w=B.shape;out=[]
+    look=lambda x,y,r:D[np.clip(np.round(y+r*sa-.5).astype(int),0,h-1),np.clip(np.round(x+r*ca-.5).astype(int),0,w-1)]
+    N=np.array([(i,j,k) for i in np.arange(-3,3.1,.75) for j in(-1.5,-.75,0,.75,1.5) for k in(-1.5,-.75,0,.75,1.5)])
+    P=C[0].astype(float);rough=np.concatenate([look(q[:,:1],q[:,1:2],q[:,2:]).mean(1) for q in np.array_split(P,1+len(P)//2000)])
+    for x,y,r in P[rough<1.3]:
+        e=look(x+N[:,1:2],y+N[:,2:],r+N[:,:1]);i=int(np.argmax((e<=.5).mean(1)-.2*e.mean(1)));best=0,x+N[i,1],y+N[i,2],r+N[i,0]
+        _,x,y,r=best
+        # Ink all the way round, paper just inside or outside of it.
+        if (look(x,y,r)<=.5).mean()<(.86 if r>.8*u else .92):continue
+        inner,outer=(look(x,y,r-.33*u)>.5).mean(),(look(x,y,r+.33*u)>.5).mean()
+        if min(inner,outer)<.5 or max(inner,outer)<.64 or r<.8*u and min(inner,outer)<.93:continue
+        if all(math.hypot(x-o[0],y-o[1])>.6*max(r,o[2]) or abs(r-o[2])>.35*u for o in out):out.append((x,y,r))
     return out
 
 def circle(p):
@@ -4070,18 +4115,30 @@ def tick_map(ink,u):
     a=cv.filter2D(I,-1,D);b=cv.filter2D(I,-1,D[:,::-1])
     return cv.dilate(np.maximum(a-.8*b,b-.8*a),np.ones((3,3),np.uint8))
 
+def whole(q,S,u):
+    """A stroke together with everything that continues it, whatever its weight."""
+    q=list(q);near=[l for l in S if abs(l[2]+l[3]*l[0]-q[2]-q[3]*l[0])<2.6];grown=True
+    while grown:
+        grown=False
+        for l in near:
+            if l[0]<q[1]+u and l[1]>q[0]-u and (l[0]<q[0] or l[1]>q[1]):q[0]=min(q[0],l[0]);q[1]=max(q[1],l[1]);grown=True
+    return q
+
+def beside(f,k,L,u):
+    """Lines a printed value may belong to, nearest first."""
+    m=f['c'][k];base=f['c'][1-k];h=f['h'];near=[(abs(q[2]+q[3]*m-base-.95*h),j) for j,q in enumerate(L) if q[0]-u<m<q[1]+u and -.2*h<q[2]+q[3]*m-base<2.1*h and q[4]<.55*u]
+    return [L[j] for _,j in sorted(near)]
+
 def dimensions(texts,found,H,V,ink,u):
     """Pair printed values with the dimension line beside them and its ticks."""
     Q=tick_map(ink,u);h0,w0=Q.shape;cand=[]
     for i,(s,c,alts) in texts.items():
         if not NUM.match(s) or found[i]['a'] not in(0,90) or found[i].get('tag'):continue
         f=found[i];k=1 if f['a'] else 0;L=V if k else H
-        m=f['c'][k];base=f['c'][1-k];h=f['h'];near=[]
-        for q in L:
+        m=f['c'][k]
+        for q in beside(f,k,L,u)[:2]:
             y=q[2]+q[3]*m
-            if q[0]-u<m<q[1]+u and -.2*h<y-base<2.1*h and q[4]<.55*u:near.append((abs(y-base-.95*h),q,y))
-        for _,q,y in sorted(near,key=lambda a:a[0])[:2]:
-            T=[];W={}
+            T=[];W={};q=whole(q,L,u)
             xs=np.arange(int(q[0])-3,int(q[1])+4)
             ys=np.clip(q[2]+q[3]*xs,0,(w0 if k else h0)-1).astype(int);xs=np.clip(xs,0,(h0 if k else w0)-1);sc=Q[xs,ys] if k else Q[ys,xs]
             j=0
@@ -4140,6 +4197,168 @@ def solve_dims(cand,texts,found,u):
         else:out.append(dict(i=i,k=k,y=y,a=a[0],b=b[0],v=float(t0),s=t0,ok=False,fixed=False,L=(b[0]-a[0])*s))
     return scale,out
 
+class Figures:
+    """Digit shapes learnt from this sheet's own verified dimensions. With the measured length of a
+    span they read figures that OCR missed because a line runs through them."""
+    W,H=18,28
+    def __init__(s,gray,words):
+        # words: (vertical?, centre along the line, centre across, height, digits)
+        s.G=255-gray.astype(np.float32);s.T=None;h=np.array([w[3] for w in words])
+        if len(words)<8:return
+        cut=(h.min()+h.max())/2 if h.max()>1.22*h.min() else 0
+        s.size=lambda v:float(np.median(h[(h>cut)==(v>cut)]))
+        M=None
+        for _ in range(3):
+            acc=np.zeros((10,s.H*s.W));n=np.zeros(10)
+            for k,x,y,z,t in words:
+                z=s.size(z);best=None
+                for dx,dy in ([(0,0)] if M is None else [(a,b) for a in(-1.5,-1,-.5,0,.5,1,1.5) for b in(-1,-.5,0,.5,1)]):
+                    c=s.cells(k,x+dx,y+dy,z,len(t));v=0 if M is None else sum(c[i]@M[int(d)] for i,d in enumerate(t))
+                    if best is None or v>best[0]:best=(v,c)
+                for i,d in enumerate(t):acc[int(d)]+=best[1][i];n[int(d)]+=1
+            if (n<1).any():return
+            M=acc/np.maximum(np.linalg.norm(acc,axis=1,keepdims=True),1e-6)
+        s.T=M
+    def cells(s,k,x,y,z,n):
+        """n digit cells of a figure centred on (x along, y across), upright, zero mean, unit length."""
+        p=.735*z;a=((np.arange(s.W*n)+.5)/s.W-n/2)*p;b=((np.arange(s.H)+.5)/s.H-.5)*1.25*z;A,B=np.meshgrid(a,b)
+        X,Y=(x+A,y+B) if not k else (y+B,x-A)
+        c=cv.remap(s.G,np.float32(X-.5),np.float32(Y-.5),cv.INTER_LINEAR).reshape(s.H,n,s.W).transpose(1,0,2).reshape(n,-1)
+        c=c-c.mean(1,keepdims=True);return c/np.maximum(np.linalg.norm(c,axis=1,keepdims=True),200)
+    def read(s,k,x,y,z,lo,hi,own=None):
+        """Best whole number in [lo,hi] printed at that place: (digits, fit, lead over the runner-up)."""
+        best={};sh=np.array([(a,b) for a in np.arange(-3,3.1,.75) for b in np.arange(-2,2.1,.5)]);W,H=s.W,s.H;p=.735*z
+        for n in range(len(str(max(10,lo))),len(str(hi))+1):
+            V=[v for v in range(max(lo,10**(n-1),10),min(hi,10**n-1)+1)]
+            if not V:continue
+            a=((np.arange(W*n)+.5)/W-n/2)*p;b=((np.arange(H)+.5)/H-.5)*1.25*z;A,B=np.meshgrid(a,b)
+            A=(sh[:,:1,None]+A[None]).reshape(-1,A.shape[1])+x;B=(sh[:,1:,None]+B[None]).reshape(A.shape)+y
+            if k:A,B=B,2*x-A
+            c=cv.remap(s.G,np.float32(A-.5),np.float32(B-.5),cv.INTER_LINEAR).reshape(len(sh),H,n,W).transpose(0,2,1,3).reshape(len(sh),n,-1)
+            c-=c.mean(2,keepdims=True);c/=np.maximum(np.sqrt((c*c).sum(2,keepdims=True)),200);S=c@s.T.T
+            d=np.array([[int(t) for t in str(v)] for v in V]);q=S[:,np.arange(n)[None],d].mean(2);i=q.argmax(0)
+            for v,j,e in zip(V,i,q.max(0)):best[str(v)]=(float(e),)
+        if not best:return None
+        o=sorted(best,key=best.get,reverse=True);e=best[o[0]]
+        # A confident OCR reading stands unless the print clearly says otherwise.
+        if own in best and best[own][0]>e[0]-.04:return own,best[own][0],1.
+        return o[0],e[0],e[0]-(best[o[1]][0] if len(o)>1 else 0)
+
+def ticks(q,k,Q):
+    """Tick positions along one stroke, with their scores."""
+    h0,w0=Q.shape;xs=np.arange(int(q[0])-3,int(q[1])+4)
+    ys=np.clip(q[2]+q[3]*xs,0,(w0 if k else h0)-1).astype(int);xs=np.clip(xs,0,(h0 if k else w0)-1);sc=Q[xs,ys] if k else Q[ys,xs]
+    on=np.flatnonzero(sc>.5);return [float((xs[g]*sc[g]).sum()/sc[g].sum()) for g in np.split(on,np.flatnonzero(np.diff(on)>1)+1) if len(g)]
+
+def reread(D,cand,texts,found,scale,H,V,gray,ink,u):
+    """Check every dimension against the printed digits, and read the spans that have none yet."""
+    word=lambda d:(d['k'],found[d['i']]['c'][d['k']],found[d['i']]['c'][1-d['k']],found[d['i']]['h'],d['s'])
+    ok=[d for d in D if d['ok'] and texts[d['i']][1]>80];E=Figures(gray,[word(d) for d in ok])
+    if E.T is None:return D
+    off={}
+    for d in ok:off.setdefault(E.size(found[d['i']]['h']),[]).append(d['y']-found[d['i']]['c'][1-d['k']])
+    off={z:float(np.median(v)) for z,v in off.items() if len(v)>3}
+    def look(k,a,b,y,own=None):
+        L=(b-a)*scale[k];tol=max(3.5*scale[k],.006*L);best=None
+        if own and abs(int(own)-L)<max(6*scale[k],.012*L):tol=max(tol,abs(int(own)-L)+1)
+        else:own=None
+        if L<60:return None
+        for z,o in off.items():
+            r=E.read(k,(a+b)/2,y-o,z,int(L-tol),int(L+tol),own)
+            if r and (best is None or r[1]>best[1]):best=(*r,z,o)
+        return best if best and best[2]*len(best[0])>=(.035 if best[1]>.85 else .069) and best[1]>=(.72 if len(best[0])>2 else .85) else None
+    def put(d,r):
+        s,fit,_,z,o=r;x=(d['a']+d['b'])/2;y=d['y']-o;a=.365*z*len(s);b=z/2
+        q=np.float64([[x-a,y-b],[x+a,y-b],[x+a,y+b],[x-a,y+b]]) if not d['k'] else np.float64([[y-b,x+a],[y-b,x-a],[y+b,x-a],[y+b,x+a]])
+        f=dict(a=90 if d['k'] else 0,n=len(s),w=2*a,h=z,q=q,c=q.mean(0));f['by']='ruler'
+        if d.get('i') is None:d['i']=len(found);found.append(f)
+        else:found[d['i']]=f
+        texts[d['i']]=(s,95.,[]);sure=fit>.85 or r[2]*len(s)>=.18;d.update(s=s,v=float(s),ok=sure,fixed=not sure)
+        # Broken readings of the same figure go.
+        for i in [i for i in texts if i!=d['i'] and abs(found[i]['c'][0]-f['c'][0])<np.ptp(q[:,0])/2+1 and abs(found[i]['c'][1]-f['c'][1])<np.ptp(q[:,1])/2+1 and found[i]['h']<1.6*z and 'head' not in found[i]]:gone.add(i)
+    gone=set();spans={c[0]:c for c in cand}
+    for d in D:
+        t=texts[d['i']];r=look(d['k'],d['a'],d['b'],d['y'],t[0] if t[1]>=80 else None) if d['ok'] else None
+        if not d['ok']:
+            _,k,y,_,a,b=spans[d['i']];m=found[d['i']]['c'][k];sure=t[0] if t[1]>=86 and len(t[0])>2 else None;T=[(look(k,p,q,y,sure),p,q) for p in a for q in b if abs((p+q)/2-m)<1.3*u]
+            T=[e for e in T if e[0] and sure in(None,e[0][0])]
+            if T:r,d['a'],d['b']=max(T,key=lambda t:t[0][1]+.04*len(t[0][0]))
+        if r:put(d,r)
+        else:d['fixed']=False
+    Q=tick_map(ink,u)
+    for k,S in((0,H),(1,V)):
+        g=ink.T if k else ink
+        for l in S:
+            if l[4]>.35*u or l[1]-l[0]<1.2*u:continue
+            T=[t for i,t in enumerate(ticks(l,k,Q))];new=[]
+            for step in(1,2,3,4):
+                for a,b in zip(T,T[step:]):
+                    y=l[2]+l[3]*(a+b)/2;m=(a+b)/2
+                    if b-a<.8*u or any(d['k']==k and(d['ok'] or d['fixed']) and abs(d['y']-y)<4 and min(b,d['b'])-max(a,d['a'])>.5*u for d in D):continue
+                    box=g[max(0,int(y-1.5*u)):max(1,int(y-.4*u)),max(0,int(m-u)):int(m+u)]
+                    if not box.size or not .06<(box>0).mean()<.7:continue
+                    r=look(k,a,b,y)
+                    if r:new.append((r[1]+.04*len(r[0]),a,b,y,r))
+            took=[]
+            for _,a,b,y,r in sorted(new,key=lambda t:-t[0]):
+                if any(min(b,q)-max(a,p)>.5*u for p,q in took):continue
+                took.append((a,b));d=dict(i=None,k=k,y=y,a=a,b=b);put(d,r);D.append(d)
+    # A clear figure with one tick: the other end is the line its length points to.
+    used={d['i'] for d in D if d['ok'] or d['fixed']}
+    for i,(s,c,_) in list(texts.items()):
+        f=found[i]
+        if i in used or i in gone or c<80 or not NUM.match(s) or len(s)<3 or f['a'] not in(0,90) or f.get('tag'):continue
+        k=int(f['a']==90);S,O=((V,H) if k else (H,V));m=f['c'][k];best=None
+        for l in beside(f,k,S,u)[:2]:
+            y=l[2]+l[3]*m;T=ticks(whole(l,S,u),k,Q);n=int(s)/scale[k];lines=[o[2]+o[3]*y for o in O if o[0]-1.2*u<y<o[1]+1.2*u]
+            for a,b in [(t,t+n) for t in T]+[(t-n,t) for t in T]:
+                far=min([abs(e-p) for p in lines for e in(b if a in T else a,)] or [99]);e=abs((a+b)/2-m)
+                if far<3.6 and e<.5*f['h'] and (best is None or e+far<best[0]):best=(e+far,a,b,y)
+        if best:
+            _,a,b,y=best;D[:]=[d for d in D if d['i']!=i];D.append(dict(i=i,k=k,y=y,a=a,b=b,v=float(s),s=s,ok=True,fixed=False));f['by']='ruler'
+    for i in gone:texts.pop(i,None)
+    return [d for d in D if d['i'] not in gone]
+
+def twins(gray,found,texts):
+    """Tags repeat. An unread or doubtful one takes the reading of the clear tag it looks like."""
+    P={}
+    for i,f in enumerate(found):
+        if 'tag' in f and i in texts and texts[i][1]>=70 and re.fullmatch(r'[A-Z]{1,4}-\\d{1,2}|\\d[A-G]|[A-Z]{3,4}',texts[i][0]):
+            q=f['q'];P.setdefault(texts[i][0],[]).append((texts[i][1],i,gray[max(0,int(q[0][1])-1):int(q[2][1])+1,max(0,int(q[0][0])-1):int(q[2][0])+1]))
+    # A reading seen once proves nothing about the others.
+    P={s:sorted(v,key=lambda a:-a[0])[:4] for s,v in P.items() if len(v)>1};out={}
+    for i,f in enumerate(found):
+        if 'tag' not in f:continue
+        x0,y0,x1,y1=f['box'];A=gray[max(0,y0-2):y1+2,max(0,x0-14):x1+14];best=[]
+        for s,v in P.items():
+            e=[(float(m.max()),np.unravel_index(int(m.argmax()),m.shape),t.shape) for _,j,t in v if j!=i and t.shape[0]<A.shape[0] and t.shape[1]<A.shape[1] for m in [cv.matchTemplate(A,t,cv.TM_CCOEFF_NORMED)]]
+            if e:best.append((*max(e,key=lambda a:a[0]),s))
+        best.sort(key=lambda a:-a[0])
+        if best and best[0][0]>.82 and (len(best)<2 or best[0][0]-best[1][0]>.04):
+            _,(y,x),(h,w),s=best[0];x+=max(0,x0-14);y+=max(0,y0-2);out[i]=(s,best[0][0],np.float64([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]))
+    return out
+
+def joined(seg,B,u):
+    """Pieces of one slanted line become one line, fitted through all of them."""
+    merged=True
+    while merged:
+        merged=False;i=0
+        while i<len(seg):
+            a,b,t,parts=seg[i];d=b-a;L=np.hypot(*d);d=d/L;nrm=np.array([-d[1],d[0]]);j=i+1
+            while j<len(seg):
+                p,q,t2,more=seg[j]
+                off=max(abs((p-a)@nrm),abs((q-a)@nrm))
+                if off<3.6+.0015*L:
+                    s0,s1=sorted(((p-a)@d,(q-a)@d));g=max(s0-L,-s1)
+                    if off>=2.1+.0015*L and (g<-.15*(s1-s0) or g<-2 and s1-s0>.7*L or abs((q-p)@nrm)>.1*(s1-s0)):j+=1;continue
+                    if g<1.9*u and (g<2 or _inked(B,a+d*(L if s0>L-2 else 0),p if (p-a)@d==(s0 if s0>L-2 else s1) else q)):
+                        parts=parts+more;E=np.array([x for x in parts for x in x]);n=np.repeat([np.hypot(*(y-x)) for x,y in parts],2)
+                        o=(E*n[:,None]).sum(0)/n.sum();d=np.linalg.svd((E-o)*np.sqrt(n)[:,None],full_matrices=False)[2][0];v=(E-o)@d
+                        seg[i]=[o+d*v.min(),o+d*v.max(),max(t,t2) if min(L,s1-s0)>.5*max(L,s1-s0) else t if L>s1-s0 else t2,parts];a,b,t,_=seg[i];d=b-a;L=np.hypot(*d);d=d/L;nrm=np.array([-d[1],d[0]]);seg.pop(j);merged=True;continue
+                j+=1
+            i+=1
+    return seg
+
 def split_out(L,a,b,keep):
     """Remove [a,b] from a stroke, dropping leftovers shorter than keep."""
     return [[p,q,*L[2:]] for p,q in((L[0],min(L[1],a)),(max(L[0],b),L[1])) if q-p>=keep]
@@ -4186,6 +4405,8 @@ def grid(heads,names,rows,H,V,D,scale,u,thin,shape):
 def convert(reads,opt,thinning):
     T=STATE;gray,ink,found,u=T['gray'],T['ink'],T['found'],T['u'];h,w=gray.shape
     found=[dict(f) for f in found];texts=pick(reads,found)
+    for i,(s,c,q) in twins(gray,found,texts).items():
+        texts[i]=(s,100*c,[]);found[i].pop('cut',None);found[i].update(q=q,c=q.mean(0),w=float(q[1][0]-q[0][0]),h=float(q[2][1]-q[1][1]))
     for i in texts:
         f=found[i]
         if 'cut' in f:
@@ -4207,21 +4428,33 @@ def convert(reads,opt,thinning):
     inside=np.zeros_like(B)
     for q in T['heads']:cv.circle(inside,(int(q[0]),int(q[1])),int(q[2]+4),1,-1)
     A=B*(1-big)*(1-solid)*(1-inside);N=int(2.1*u)
-    H=[level(l) for l in tracks(A,N)];V=[level(l) for l in tracks(A.T.copy(),N)]
+    H=tracks(A,N);V=tracks(A.T.copy(),N)
     if opt.get('faint','1')=='1':
-        M=int(4*u);H+=[level(l) for l in faint(gray,A,H,M,u,words_mask)];V+=[level(l) for l in faint(gray.T.copy(),A.T.copy(),V,M,u,words_mask.T)]
+        M=int(4*u);H+=faint(gray,A,H,M,u,words_mask);V+=faint(gray.T.copy(),A.T.copy(),V,M,u,words_mask.T)
     dark=lambda L,k:gray[np.clip(np.linspace(L[2]+L[3]*L[0],L[2]+L[3]*L[1],60),0,h-1).astype(int),np.linspace(L[0],L[1]-1,60).clip(0,w-1).astype(int)] if not k else gray[np.linspace(L[0],L[1]-1,60).clip(0,h-1).astype(int),np.clip(np.linspace(L[2]+L[3]*L[0],L[2]+L[3]*L[1],60),0,w-1).astype(int)]
     n=np.array([[l[4],l[1]-l[0]] for l in H+V if l[1]-l[0]<w*.3]);o=np.argsort(n[:,0]);cs=np.cumsum(n[o,1]);thin=float(n[o,0][np.searchsorted(cs,cs[-1]*.4)])
     def pen_ink(l,k):
         g=gray.T if k else gray;xs=np.arange(int(l[0])+2,max(int(l[0])+3,int(l[1])-2),max(1,int((l[1]-l[0])/60))).clip(0,g.shape[1]-1);y=l[2]+l[3]*xs;m=int(l[4]/2+2)
         P=np.stack([255.-g[np.clip(np.round(y+d-.5).astype(int),0,g.shape[0]-1),xs] for d in range(-m,m+1)]);return float(np.median(P,1).sum()/235)
+    # Short returns at jambs and corners: too short to trust alone, real when both ends land on lines.
+    lands=lambda l,O:all(any(abs(o[2]+o[3]*(l[2]+l[3]*e)-e)<o[4]/2+2.6 and o[0]-3<l[2]+l[3]*e<o[1]+3 for o in O) for e in l[:2])
+    bits=[[l for l in tracks(M*(1-words_mask if not k else 1-words_mask.T),int(.7*u)) if l[1]-l[0]<1.05*N and l[4]<.6*(l[1]-l[0]) and abs(l[3])<.12] for k,M in enumerate((A,A.T.copy()))]
+    S=[list(H),list(V)]
+    for _ in(0,1):
+        for k in(0,1):
+            new=[l for l in bits[k] if lands(l,S[1-k]) and not any(abs(o[2]+o[3]*l[0]-l[2]-l[3]*l[0])<3 and o[0]-3<=l[0] and l[1]<=o[1]+3 for o in S[k])];S[k]+=new
+    H,V=S
     raw=[[list(l) for l in H],[list(l) for l in V]]
-    H=fuse(H,.5*u,words_mask);V=fuse(V,.5*u,words_mask.T)
+    H,V=(align(fuse([level(l) for l in fuse(S,.5*u,m)],.5*u,m),12*u) for S,m in((H,words_mask),(V,words_mask.T)))
     q=sorted((pen_ink(l,k),l[1]-l[0]) for k,S in enumerate((H,V)) for l in S if 40<l[1]-l[0]<.3*w and l[0]<.8*w)
     cs=np.cumsum([b for _,b in q]);pi=min(.2*u,q[int(np.searchsorted(cs,cs[-1]*.3))][0]);thin=min(thin,.22*u)
     cand=dimensions(texts,found,H,V,ink,u) if opt.get('dimensions','1')=='1' else []
     scale,D=solve_dims(cand,texts,found,u)
     measured=scale is not None
+    if measured:
+        D=reread(D,cand,texts,found,scale,H,V,gray,ink,u)
+        for i in texts:
+            if found[i].get('by'):cv.fillConvexPoly(words_mask,np.round(found[i]['q']+np.sign(found[i]['q']-found[i]['c'])*1.5).astype(np.int32),1)
     if not measured:scale=[1.,1.]
     axes,maps,held=grid(T['heads'],names,rows,H,V,D,scale,u,thin,(h,w)) if opt.get('grid','1')=='1' else ([],[([0.,1.],[0.,1.]),([0.,1.],[0.,scale[1]/scale[0]])],0)
     named=[q for q in T['heads'] if any(q in g for _,g in rows)] if axes else []
@@ -4236,6 +4469,22 @@ def convert(reads,opt,thinning):
         x,y=(x0+x1)/2,(y0+y1)/2
         if x>plan[2]-u or max(x0,x1)<plan[0]+u or max(y0,y1)<plan[1]+1.5*u or min(y0,y1)>foot-u:return 'Title block'
         return 'Walls' if t>thin*1.65 and math.hypot(x1-x0,y1-y0)>1.6*u else 'Linework'
+    # Finish codes such as 3B read as 38 when their box has a gap.
+    if sum(bool(re.match(r'\\d[A-G]$',t[0])) for t in texts.values())>2:
+        used={d['i'] for d in D if d['ok']}
+        for i,t in texts.items():
+            if i not in used and re.match(r'\\d8$',t[0]) and found[i]['a']==0:texts[i]=(t[0][0]+'B',80.,[])
+    def weak(i):
+        s,c,_=texts[i];f=found[i]
+        if f['c'][0]>=plan[2]:return False
+        if NUM.match(s) and not f.get('tag') and (len(s)<3 or c<72) or s.isdigit() and len(s)>5:return True
+        if NUM.match(s) or f.get('tag') or re.search('[ก-๛]',s):return False
+        m=re.search(r'(\\d[A-G]|[A-Z]{1,4}-\\d{1,2})$',s)
+        if m and len(s)<=len(m[1])+1:return False
+        return len(s)<3 and (c<85 or not s.isupper()) or len(s)<5 and not s.isupper() or len(s)<6 and sum(ch.isdigit() for ch in s)>=sum(ch.isalpha() for ch in s) and not TAG.match(s)
+    # A reading too poor to print leaves its ink to be traced.
+    for i in texts:
+        if weak(i) and not any(d['i']==i and(d['ok'] or d['fixed']) for d in D):cv.fillConvexPoly(words_mask,np.round(found[i]['q']).astype(np.int32),0)
     # ---- repaint what is explained, then follow the rest
     rest=B.copy();rest[words_mask>0]=0;rest[solid>0]=0
     cover=np.zeros_like(B)
@@ -4245,6 +4494,8 @@ def convert(reads,opt,thinning):
             if k:a,b=a[::-1],b[::-1]
             cv.line(cover,tuple(int(round(v*16)) for v in a),tuple(int(round(v*16)) for v in b),1,int(math.ceil(l[4]))+2,shift=4)
     for q in named:cv.circle(cover,(int(q[0]),int(q[1])),int(q[2]+3),1,-1)
+    lamps=[q for q in rings(gray,B,u) if not words_mask[int(q[1]),int(q[0])] and all(math.hypot(q[0]-c[0],q[1]-c[1])>c[2] for c in T['heads']) and not(q[2]<.8*u and any(f['n']>1 and np.hypot(*(f['c']-q[:2]))<f['w']/2+u for f in found)) and not any(f['box'][0]-3<q[0]<f['box'][2]+3 and f['box'][1]-3<q[1]<f['box'][3]+3 for f in found if 'box' in f)]
+    for q in lamps:cv.circle(cover,(int(round(q[0]*16)),int(round(q[1]*16))),int(round(q[2]*16)),1,5,shift=4)
     dims=[]
     good=[d for d in D if d['ok'] or d['fixed']] if measured else []
     for d in good:
@@ -4252,7 +4503,7 @@ def convert(reads,opt,thinning):
             c=(t,d['y']) if not d['k'] else (d['y'],t);cv.circle(cover,(int(c[0]),int(c[1])),int(.72*u),1,-1)
         S=V if d['k'] else H;new=[]
         for l in S:
-            if len(l)==5 and abs(l[2]+l[3]*d['a']-d['y'])<2.5 and l[0]<d['b'] and l[1]>d['a']:new+=split_out(l,d['a'],d['b'],1.5*u)
+            if len(l)==5 and l[4]<=max(1.7*thin,.27*u) and abs(l[2]+l[3]*d['a']-d['y'])<2.5 and l[0]<d['b'] and l[1]>d['a']:new+=split_out(l,d['a'],d['b'],1.5*u)
             else:new.append(l)
         S[:]=new
     ticks=[[],[]]
@@ -4261,7 +4512,7 @@ def convert(reads,opt,thinning):
     ext=set()
     for k,S in((0,V),(1,H)):
         for j,l in enumerate(S):
-            if len(l)==5 and l[4]<thin*1.4 and any(abs(l[2]+l[3]*y-x)<.35*u and min(abs(y-l[0]),abs(y-l[1]))<1.3*u for x,y in ticks[k]):ext.add((1-k,j))
+            if len(l)==5 and l[4]<thin*1.4 and l[1]-l[0]<12*u and any(abs(l[2]+l[3]*y-x)<.35*u and min(abs(y-l[0]),abs(y-l[1]))<1.3*u for x,y in ticks[k]):ext.add((1-k,j))
     paths=[];layers=[];curves={};weight=[]
     def add(p,name,t=0,curve=None):
         if curve:curves[len(paths)]=curve
@@ -4280,7 +4531,7 @@ def convert(reads,opt,thinning):
     meet(H,V);meet(V,H);strokes=[]
     for k,S in enumerate((H,V)):
         for j,l in enumerate(S):
-            if len(l)>5 or l[1]-l[0]<.8*N:continue
+            if len(l)>5 or l[1]-l[0]<.45*u:continue
             strokes.append((k,j,l))
     hv=[]
     for k,j,l in strokes:
@@ -4310,8 +4561,22 @@ def convert(reads,opt,thinning):
             c,r,e=circle(p[1:-1] if len(p)>20 else p)
             a=np.unwrap(np.arctan2(c[1]-p[:,1],p[:,0]-c[0]));sweep=abs(a[-1]-a[0])
             if .35*u<r<.3*w and np.quantile(e,.95)<max(.9,.02*min(r,4*u)) and sweep>.42 and r*(1-math.cos(sweep/2))>1.8 and np.abs(np.diff(a)).sum()<sweep*1.25+.3:
-                arcs.append([c[0],c[1],r,min(a[0],a[-1]),max(a[0],a[-1]),t,[p]]);continue
+                
+                q=simplify(p);f=np.min([np.abs((p-x)@np.array([-(y-x)[1],(y-x)[0]])/np.hypot(*(y-x))) for x,y in zip(q,q[1:]) if np.hypot(*(y-x))>0],0)
+                k=len(p)//7;m=p[k:-k]-p[k:-k].mean(0);flat=np.abs(m@np.linalg.svd(m,full_matrices=False)[2][1]).max()<.65
+                if not flat and (len(q)>3 or f.mean()>.8*e.mean()):arcs.append([c[0],c[1],r,min(a[0],a[-1]),max(a[0],a[-1]),t,[p]]);continue
         lines.append((simplify(p),t))
+    P=[p for p in chains if 1.1*u<np.hypot(*(p[-1]-p[0]))<9*u and not outside(*p.mean(0))]
+    for i,p in enumerate(P):
+        for q in P[i+1:]:
+            if min(np.hypot(*(a-b)) for a in(p[0],p[-1]) for b in(q[0],q[-1]))>3*u:continue
+            m=np.vstack([p[1:-1],q[1:-1]]);c,r,e=circle(m)
+            if not 3*u<r<13*u or np.quantile(e,.95)>.95:continue
+            # Two straight strokes, such as an arrow head, are no arc.
+            if e.mean()>.9*np.mean([np.abs((o-o.mean(0))@np.linalg.svd(o-o.mean(0),full_matrices=False)[2][1]).mean() for o in(p,q)]):continue
+            a=np.arctan2(c[1]-m[:,1],m[:,0]-c[0]);a=np.angle(np.exp(1j*(a-a[0])));z=math.atan2(c[1]-m[0,1],m[0,0]-c[0])
+            if not .5<np.ptp(a)<2 or min(np.ptp(np.hypot(*(o-o.mean(0)).T)) for o in(p,q))<.4*u:continue
+            arcs.append([c[0],c[1],r,z+a.min(),z+a.max(),pen(p),[p,q]])
     # Slanted strokes: join pieces of one line across crossings.
     seg=[];poly=[]
     for p,t in lines:
@@ -4320,26 +4585,41 @@ def convert(reads,opt,thinning):
             if e[0]<.42*u and e[1]>1.1*u:p=p[1:]
             elif e[-1]<.42*u and e[-2]>1.1*u:p=p[:-1]
             else:break
-        if len(p)==2 and np.hypot(*(p[1]-p[0]))>1.1*u:seg.append([p[0],p[1],t])
-        else:
-            k=0
-            while k<len(p)-1:
-                poly.append(None);k=len(p)
-            poly[-1]=(p,t)
-    seg.sort(key=lambda s:-np.hypot(*(s[1]-s[0])));merged=True
-    while merged:
-        merged=False;i=0
-        while i<len(seg):
-            a,b,t=seg[i];d=b-a;L=np.hypot(*d);d=d/L;nrm=np.array([-d[1],d[0]]);j=i+1
-            while j<len(seg):
-                p,q,t2=seg[j]
-                if max(abs((p-a)@nrm),abs((q-a)@nrm))<2.1+.0015*L:
-                    s0,s1=sorted(((p-a)@d,(q-a)@d));g=max(s0-L,-s1)
-                    if g<.95*u and (g<2 or _inked(B,a+d*(L if s0>L-2 else 0),p if (p-a)@d==(s0 if s0>L-2 else s1) else q)):
-                        E=[a,b,p,q];v=[(e-a)@d for e in E];n0=E[int(np.argmin(v))];n1=E[int(np.argmax(v))]
-                        seg[i]=[n0,n1,(t*L+t2*(s1-s0))/(L+s1-s0)];a,b,t=seg[i];d=b-a;L=np.hypot(*d);d=d/L;nrm=np.array([-d[1],d[0]]);seg.pop(j);merged=True;continue
-                j+=1
-            i+=1
+        # Long straight pieces are lines of their own. The kinks a crossing leaves between them go.
+        e=np.hypot(*np.diff(p,axis=0).T);long=e>(1.1 if len(p)==2 else 1.8)*u;k=0
+        while k<len(e):
+            j=k
+            if long[k]:seg.append([p[k],p[k+1],t,[(p[k],p[k+1])]]);k+=1;continue
+            while j<len(e) and not long[j]:j+=1
+            if j==k+1 and e[k]>1.1*u:seg.append([p[k],p[j],t,[(p[k],p[j])]])
+            elif not(k and j<len(e) and e[k:j].sum()<.6*u):poly.append((p[k:j+1],t))
+            k=j
+    seg.sort(key=lambda s:-np.hypot(*(s[1]-s[0])))
+    seg=joined(seg,B,u)
+    # Scraps left lying on a line belong to it.
+    for turn in(0,1):
+        left=[]
+        for p,t in poly:
+            for l in seg:
+                d=l[1]-l[0];L=np.hypot(*d);d=d/L
+                if L<1.8*u or np.abs((p-l[0])@np.array([-d[1],d[0]])).max()>3.1:continue
+                v=(p-l[0])@d
+                if v.max()>-.95*u and v.min()<L+.95*u:
+                    if v.max()-v.min()>.5*u:l[0],l[1]=l[0]+d*min(0,v.min()),l[0]+d*max(L,v.max());l[3]=l[3]+[(l[0],l[1])]
+                    break
+            else:left.append((p,t))
+        poly=left;seg=joined(seg,B,u)
+    # Sharp corners: two lines that end beside each other meet in one point.
+    for i,s in enumerate(seg):
+        for o in seg[i+1:]:
+            for e in(0,1):
+                for f in(0,1):
+                    if np.hypot(*(s[e]-o[f]))>.75*u:continue
+                    d,v=s[e]-s[1-e],o[f]-o[1-f];q=d[0]*v[1]-d[1]*v[0]
+                    if abs(q)<.2*np.hypot(*d)*np.hypot(*v):continue
+                    X=s[e]+d*(((o[f]-s[e])[0]*v[1]-(o[f]-s[e])[1]*v[0])/q)
+                    if max(np.hypot(*(X-s[e])),np.hypot(*(X-o[f])))<.75*u:s[e]=o[f]=X
+    seg=[l[:3] for l in seg]
     idx=np.zeros((h,w),np.int32)
     for n,(p,_,t) in enumerate(hv):cv.line(idx,tuple(int(round(v)) for v in p[0]),tuple(int(round(v)) for v in p[1]),n+1,int(t)+9)
     def reach(p):
@@ -4377,14 +4657,22 @@ def convert(reads,opt,thinning):
         if gap[j]*r<max(.9*u,.42*r):final.append((c,r,0,math.tau,A[5]))
         else:
             a0=th[(j+1)%len(th)];final.append((c,r,a0,a0+(math.tau-gap[j]),A[5]))
-    doors=[]
+    doors=[];kept=[]
     for c,r,a0,a1,t in final:
+        v=np.linspace(a0,a1,max(16,int(r*(a1-a0))));x=np.round(c[0]+r*np.cos(v)).astype(int).clip(2,w-3);y=np.round(c[1]-r*np.sin(v)).astype(int).clip(2,h-3)
+        on=np.array([B[j-2:j+3,i-2:i+3].any() for i,j in zip(x,y)]);on=np.flatnonzero(on)
+        if len(on)>.93*len(v):kept.append((c,r,a0,a1,t));continue
+        step=r*(a1-a0)/(len(v)-1)
+        for g in np.split(on,np.flatnonzero(np.diff(on)*step>2.7*u)+1):
+            if len(g) and (g[-1]-g[0])*step>1.7*u:kept.append((c,r,v[g[0]],v[g[-1]],t))
+    for c,r,a0,a1,t in kept:
         full=a1-a0>=math.tau-1e-6;n=max(8,int((a1-a0)*max(4,math.sqrt(r))*1.2));v=np.linspace(a0,a1,n)
         p=np.c_[c[0]+r*np.cos(v),c[1]-r*np.sin(v)]
         name=layer(*p.min(0),*p.max(0),thin) if p.mean()>0 else 'Linework'
         if name=='Walls':name='Linework'
         if measured and name=='Linework' and 480<r*scale[0]<1300 and 1.0<a1-a0<1.75:doors.append(len(paths));name='Doors'
         add(p,name,t,['R',float(c[0]),float(c[1]),float(r)] if full else ['A',float(c[0]),float(c[1]),float(r),float(a0%math.tau),float(a1%math.tau)])
+    for x,y,r in lamps:add([[x+r*math.cos(v),y-r*math.sin(v)] for v in np.linspace(0,math.tau,33)],'Linework',2,['R',x,y,r])
     for k,(p,t) in enumerate(pool):
         if k in gone:continue
         a,b=p.min(0),p.max(0);add(p,layer(*a,*b,t) if k<fixed else hv[k-fixed][1],t)
@@ -4407,13 +4695,9 @@ def convert(reads,opt,thinning):
     for i,(s,c,_) in texts.items():
         f=found[i]
         if i in dim_ids or outside(*f['c']):continue
-        if NUM.match(s) and not f.get('tag') and f['c'][0]<plan[2] and (len(s)<3 or c<72):continue
-        if f['c'][0]<plan[2] and s.isdigit() and len(s)>5:continue
-        if f['c'][0]<plan[2] and not NUM.match(s) and not f.get('tag') and not re.search('[ก-๛]',s):
-            m=re.search(r'(\\d[A-G]|[A-Z]{1,4}-\\d{1,2})$',s)
-            if m and len(s)<=len(m[1])+1:s=m[1]
-            elif len(s)<3 and (c<85 or not s.isupper()) or len(s)<5 and not s.isupper():continue
-            elif len(s)<6 and sum(ch.isdigit() for ch in s)>=sum(ch.isalpha() for ch in s) and not TAG.match(s):continue
+        if weak(i):continue
+        m=re.search(r'(\\d[A-G]|[A-Z]{1,4}-\\d{1,2})$',s)
+        if m and f['c'][0]<plan[2] and not f.get('tag') and len(s)<=len(m[1])+1:s=m[1]
         o=f['q'][3];ang=math.radians(f['a']);tx.append([float(fx(o[0])),float(fy(o[1])),f['h'],ang,f['w'],s]);src.append('OCR');score.append(round(min(99,c)/100*(.5 if i in doubt else 1),2))
     for q in named:
         if q not in names:continue
